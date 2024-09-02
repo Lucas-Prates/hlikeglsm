@@ -6,8 +6,8 @@
 #' The dimension must match the third dimension of array X.
 #' @param link Name of the link function used to compute the probabilities.
 #' Available link functions: c("logit", "probit").
-#' @param kernel Name of the kernel function mapping pair of latent variables
-#' to real numbers. Available kernel functions: c("dotproduct", "norm2").
+#' @param similarity Name of the similarity function mapping pair of latent variables
+#' to real numbers. Available similarity functions: c("dotproduct", "norm2").
 #' @param sampler_X Sampler function for covariate matrix. Receives as input the
 #' sample size. Must return a (n, n, p) array. Default considers independent
 #' identically Gaussian distributed covariates X.
@@ -25,13 +25,13 @@ rlsm = function(
   intercept = 0,
   beta = 1,
   link = "logit",
-  kernel = "dotproduct",
+  similarity = "dotproduct",
   X_sampler = create_X_sampler_rnorm(dim_beta = length(beta)),
   Z_sampler = create_Z_sampler_gmm()
 ){
 
   # wrappers setup
-  kernel_function = create_kernel_function(kernel)
+  similarity_function = create_similarity_function(similarity)
   link_function = create_link_function(link)
   dim_beta = length(beta)
 
@@ -46,7 +46,7 @@ rlsm = function(
   # sample graph
   for(i in 1:(n_samples - 1)){
     for(j in (i + 1):n_samples){
-      Z_similarity = kernel_function(Z[i, ], Z[j, ])
+      Z_similarity = similarity_function(Z[i, ], Z[j, ])
       prob = link_function(intercept + (X[i, j, ] %*% beta) + Z_similarity)
       if(stats::runif(1) < prob){
         graph = igraph::add_edges(graph, c(i, j))
@@ -63,7 +63,7 @@ rlsm = function(
       intercept = intercept,
       beta = beta,
       link = link,
-      kernel = kernel,
+      similarity = similarity,
       X_parameters = X_info$parameters,
       Z_parameters = latent_info$parameters
     )
