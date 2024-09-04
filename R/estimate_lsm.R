@@ -57,7 +57,7 @@ estimate_lsm = function(
   for(iteration_number in 1:n_iterations){
     node_order = sample(1:n_samples)
     for(node in node_order){
-      X_node = X[node_indices_matrix[node, ]]
+      X_node = X[node_indices_matrix[node, ], ]
       Y_node = Y[node_indices_matrix[node, ]]
       if(dim_beta > 1){
         X_offset = X_node %*% beta + intercept
@@ -87,7 +87,7 @@ estimate_lsm = function(
       if(update_Z_info$converged){
         convergence_ratio[node] = convergence_ratio[node] + 1
         if(!is.na(Z_loglike) && (Z_loglike != Inf)){
-          if(!any(is.na(new_Z_node))){
+          if(!any(is.na(proposed_Z_node))){
             if(norm(proposed_Z_node, "2") < Z_norm_threshold){
               trace_update[s] = TRUE
               update_ratio[node] = update_ratio[node] + 1

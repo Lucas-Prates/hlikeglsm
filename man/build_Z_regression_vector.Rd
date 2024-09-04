@@ -2,10 +2,20 @@
 % Please edit documentation in R/build_regression_matrix.R
 \name{build_Z_regression_vector}
 \alias{build_Z_regression_vector}
-\title{updated many times over.}
+\title{Transforms Z into regression data format}
 \usage{
-build_Z_regression_vector(n_samples, Z)
+build_Z_regression_vector(n_samples, similarity, Z)
+}
+\arguments{
+\item{n_samples}{Number of samples}
+
+\item{Z}{Latent variables matrix (n, d)}
+}
+\value{
+A vector (n * (n-1) / 2) containing the value of the similarities
+between Z. The row number associated with similarity(Z_i, Z_j) can be
+obtained from 'node_indices_matrix' computed in 'build_regression_data'.
 }
 \description{
-updated many times over.
+Transforms Z into regression data format
 }

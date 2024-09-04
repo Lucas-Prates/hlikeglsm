@@ -13,7 +13,7 @@
 #' @param max_step_norm Z step size in each iteration
 #' @param model_return If 'best', returns only the model with highest
 #' likelihood. If 'all', returns models from all initializations
-#' @param verbose Debbugging purposes, remove me latter :)
+#' @param verbose Debugging purposes, remove me latter :)
 #'
 #' @return A LSM object containing the fitted model information
 #' @export

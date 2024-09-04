@@ -12,6 +12,7 @@
 #' indices in regression form that correspond to the i-th node. Note that
 #' entry (i, j) does *NOT* correspond to the observation index associated
 #' between node i and node j.
+#' @export
 build_regression_data = function(n_samples, X, Y){
   dim_X = dim(X)[3]
   X_regression_matrix = matrix(NA, nrow = choose(n_samples, 2), ncol = dim_X)
@@ -55,6 +56,7 @@ build_regression_data = function(n_samples, X, Y){
 #' @return A vector (n * (n-1) / 2) containing the value of the similarities
 #' between Z. The row number associated with similarity(Z_i, Z_j) can be
 #' obtained from 'node_indices_matrix' computed in 'build_regression_data'.
+#' @export
 build_Z_regression_vector = function(n_samples, similarity, Z){
   Z_regression_vector = numeric(choose(n_samples, 2))
   row_number = 0

@@ -120,7 +120,7 @@ create_Z_sampler_gmm = function(
     for(i in 1:n_samples){
       com = communities[i]
       if(dim_latent > 1){
-        Z[i, ] = stats::rnorm(dim_latent, mu[com, ], sigma[com])
+        Z[i, ] = stats::rnorm(n = dim_latent, mean = mu[com, ], sd = sigma[com])
       }
       else{
         Z[i, ] = stats::rnorm(dim_latent, mu[com], sigma[com])

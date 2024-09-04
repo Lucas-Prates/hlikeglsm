@@ -2,14 +2,27 @@
 % Please edit documentation in R/build_regression_matrix.R
 \name{build_regression_data}
 \alias{build_regression_data}
-\title{Builds a regression matrix for estimating beta
-X: n x n x p array
-Y: n x n adjacency matrix}
+\title{Transforms X and Y to regression data format}
 \usage{
 build_regression_data(n_samples, X, Y)
 }
+\arguments{
+\item{n_samples}{Number of nodes}
+
+\item{X}{Covariate array (n, n, p)}
+
+\item{Y}{Adjacency matrix}
+}
+\value{
+A list containing three elements:
+Y_regression_vector: a (n * (n-1) / 2) dimensional vector of the binary
+target
+X_regression_matrix: a (n * (n-1) / 2, p) matrix of covariates
+node_indices_matrix: a matrix whose i-th row contains all observations
+indices in regression form that correspond to the i-th node. Note that
+entry (i, j) does \emph{NOT} correspond to the observation index associated
+between node i and node j.
+}
 \description{
-Builds a regression matrix for estimating beta
-X: n x n x p array
-Y: n x n adjacency matrix
+Transforms X and Y to regression data format
 }
