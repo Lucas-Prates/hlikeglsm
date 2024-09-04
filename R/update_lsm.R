@@ -68,6 +68,8 @@ update_beta_lsm = function(
     family = stats::binomial(link = link),
     start = c(initial_intercept, initial_beta)
   ))
+  glm_model$model = NULL
+  glm_model$y = NULL
   #if((!is.null(initial_beta))&&(!is.null(beta))){
   #  glm_model = suppressWarnings(fastglm::fastglm(
   #    y = Y, x = X, offset = offset(Z_regression_vector),
@@ -85,5 +87,6 @@ update_beta_lsm = function(
   glm_info$beta = glm_model$coefficients[2:(dim_beta+1)]
   glm_info$converged = glm_model$converged
   glm_info$loglike = logLik(glm_model)
+  glm_info$glm_object = glm_model
   return(glm_info)
 }
