@@ -4,12 +4,12 @@
 \alias{orthogonal_procrustes_matrices}
 \title{Computes the best alignment of two matrices by an orthogonal transformation}
 \usage{
-orthogonal_procrustes_matrices(A, B)
+orthogonal_procrustes_matrices(a, b)
 }
 \arguments{
-\item{A}{First input Matrix}
+\item{a}{First input Matrix}
 
-\item{B}{Second input matrix}
+\item{b}{Second input matrix}
 }
 \value{
 The best alignment of the two input matrices when an orthogonal

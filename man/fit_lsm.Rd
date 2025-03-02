@@ -5,26 +5,22 @@
 \title{Fits a Latent Space Model}
 \usage{
 fit_lsm(
-  X,
-  Y,
+  x,
+  y,
   dim_latent = 2,
   link = "logit",
   similarity = "dotproduct",
   initialization_method = "random",
   n_initializations = 1,
   n_iterations = 10,
-  Z_initialization_sd = runif(n_initializations, 0.1, 1),
-  Z_norm_threshold = sqrt(qlogis(0.999)),
+  z_initialization_sd = runif(n_initializations, 0.1, 1),
+  z_norm_threshold = sqrt(qlogis(0.999)),
   max_step_norm = 0.5,
   model_return = "best",
   verbose = TRUE
 )
 }
 \arguments{
-\item{X}{Node covariates array (n, n, p)}
-
-\item{Y}{Adjacency matrix}
-
 \item{dim_latent}{latent space dimension}
 
 \item{link}{Link function}
@@ -35,11 +31,8 @@ fit_lsm(
 
 \item{n_initializations}{Number of initializations}
 
-\item{n_iterations}{Number of iterations for beta and Z in each initialization}
-
-\item{Z_initialization_sd}{Standard deviation for the initialization of Z}
-
-\item{Z_norm_threshold}{Truncation threshold  applied to Z}
+\item{n_iterations}{Number of iterations for beta and Z in each
+initialization}
 
 \item{max_step_norm}{Z step size in each iteration}
 
@@ -47,6 +40,14 @@ fit_lsm(
 likelihood. If 'all', returns models from all initializations}
 
 \item{verbose}{Debugging purposes, remove me latter :)}
+
+\item{X}{Node covariates array (n, n, p)}
+
+\item{Y}{Adjacency matrix}
+
+\item{Z_initialization_sd}{Standard deviation for the initialization of Z}
+
+\item{Z_norm_threshold}{Truncation threshold  applied to Z}
 }
 \value{
 A LSM object containing the fitted model information

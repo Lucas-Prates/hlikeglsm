@@ -8,20 +8,24 @@
 #'
 #' @examples
 plot.lsm_data = function(
-    lsm,
-    color_vector = c("red", "blue", "green", "purple",
-                     sample(grDevices::colors())
-                    )
-){
+  lsm,
+  color_vector = c(
+    "red",
+    "blue",
+    "green",
+    "purple",
+    sample(grDevices::colors())
+  )
+) {
 
   vertex_colors = color_vector[lsm$communities]
   # plots latent variables if d is 2 or 3
-  if(lsm$dim_latent %in% c(2, 3)){
+  if (lsm$dim_latent %in% c(2, 3)) {
     user_mfrow = par()$mfrow
     par(mfrow = c(1, 2))
-    if(lsm$dim_latent == 2){
+    if (lsm$dim_latent == 2) {
       plot(
-        lsm$Z, col = vertex_colors,
+        lsm$z, col = vertex_colors,
         xlab = "Z1",
         ylab = "Z2",
         main = "Latent Space"
@@ -38,8 +42,8 @@ plot.lsm_data = function(
   )
 
   # restores user settings
-  if(lsm$dim_latent %in% c(2, 3)){
+  if (lsm$dim_latent %in% c(2, 3)) {
     graphics::par(mfrow = user_mfrow)
   }
-
+  return()
 }

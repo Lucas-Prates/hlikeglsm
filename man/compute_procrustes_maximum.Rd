@@ -5,12 +5,12 @@
 \title{Computes the maximum difference between vectors after the Procrustes
 transformation}
 \usage{
-compute_procrustes_maximum(A, B)
+compute_procrustes_maximum(a, b)
 }
 \arguments{
-\item{A}{First input Matrix}
+\item{a}{First input Matrix}
 
-\item{B}{Second input matrix}
+\item{b}{Second input matrix}
 }
 \value{
 The maximum distance between A and B after the Procrustes

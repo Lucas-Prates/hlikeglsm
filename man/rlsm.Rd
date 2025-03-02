@@ -10,8 +10,8 @@ rlsm(
   beta = 1,
   link = "logit",
   similarity = "dotproduct",
-  X_sampler = create_X_sampler_rnorm(dim_beta = length(beta)),
-  Z_sampler = create_Z_sampler_gmm()
+  x_sampler = create_x_sampler_rnorm(dim_beta = length(beta)),
+  z_sampler = create_z_sampler_gmm()
 )
 }
 \arguments{
@@ -25,14 +25,15 @@ The dimension must match the third dimension of array X.}
 \item{link}{Name of the link function used to compute the probabilities.
 Available link functions: c("logit", "probit").}
 
-\item{similarity}{Name of the similarity function mapping pair of latent variables
-to real numbers. Available similarity functions: c("dotproduct", "norm2").}
+\item{similarity}{Name of the similarity function mapping pair of latent
+variables to real numbers. Available similarity functions:
+c("dotproduct", "norm2").}
 
-\item{sampler_X}{Sampler function for covariate matrix. Receives as input the
+\item{sampler_x}{Sampler function for covariate matrix. Receives as input the
 sample size. Must return a (n, n, p) array. Default considers independent
 identically Gaussian distributed covariates X.}
 
-\item{sampler_Z}{Sampler function for latent variables. Receives as input the
+\item{sampler_z}{Sampler function for latent variables. Receives as input the
 sample size. Must return a (n, d) matrix, d being the latent space dimension.
 Default considers a Spherical Gaussian Mixture Model with two communities.}
 }

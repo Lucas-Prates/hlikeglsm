@@ -7,15 +7,15 @@
 estimate_lsm(
   n_iterations,
   n_samples,
-  X,
-  Y,
+  x,
+  y,
   node_indices_matrix,
-  initial_Z,
+  initial_z,
   initial_beta,
   initial_intercept,
   link,
   similarity,
-  Z_norm_threshold,
+  z_norm_threshold,
   max_step_norm,
   n_initializations,
   current_initialization,
@@ -27,13 +27,13 @@ estimate_lsm(
 
 \item{n_samples}{Number of nodes}
 
-\item{X}{Covariates in regression format (n * (n - 1) / 2, p) matrix}
+\item{x}{Covariates in regression format (n * (n - 1) / 2, p) matrix}
 
-\item{Y}{Target in regression format (n * (n - 1) / 2) binary vector}
+\item{y}{Target in regression format (n * (n - 1) / 2) binary vector}
 
 \item{node_indices_matrix}{Matrix indices provided by build_regression_data}
 
-\item{initial_Z}{Initial value of the latent variables Z}
+\item{initial_z}{Initial value of the latent variables Z}
 
 \item{initial_beta}{Initial value for beta}
 
@@ -43,9 +43,9 @@ estimate_lsm(
 
 \item{similarity}{Similarity function}
 
-\item{Z_norm_threshold}{Threshold for the norm of latent variables Z}
+\item{z_norm_threshold}{Threshold for the norm of latent variables z}
 
-\item{max_step_norm}{Step size for the updates of Z}
+\item{max_step_norm}{Step size for the updates of z}
 
 \item{n_initializations}{Number of initializations (used for printing)}
 

@@ -5,20 +5,20 @@
 \title{Updates linear effects beta and the intercept in LSM estimation}
 \usage{
 update_beta_lsm(
-  X,
-  Y,
-  Z_regression_vector,
+  x,
+  y,
+  z_regression_vector,
   initial_beta,
   initial_intercept,
   link
 )
 }
 \arguments{
-\item{X}{Covariates data in regression form ( (n * (n - 1) / 2), p) matrix}
+\item{x}{Covariates data in regression form ( (n * (n - 1) / 2), p) matrix}
 
-\item{Y}{Target data in regression form (n * (n - 1) / 2) vector}
+\item{y}{Target data in regression form (n * (n - 1) / 2) vector}
 
-\item{Z_regression_vector}{Latent variable vector in regression form used as
+\item{z_regression_vector}{Latent variable vector in regression form used as
 offset}
 
 \item{initial_beta}{Initial value for beta passed for the GLM optimizer}

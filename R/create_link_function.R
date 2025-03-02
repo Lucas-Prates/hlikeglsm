@@ -4,10 +4,16 @@
 #'
 #' @return Link function to compute the probabilities of connections
 #'
-create_link_function = function(link){
-  switch(link,
-      logit = plogis,
-      probit = pnorm,
-      stop("Invalid link function!")
+create_link_function = function(link) {
+  switch(
+    link,
+    logit = {
+      link_function = plogis
+    },
+    probit = {
+      link_function = pnorm
+    },
+    stop("Invalid link function!")
   )
+  return(link_function)
 }

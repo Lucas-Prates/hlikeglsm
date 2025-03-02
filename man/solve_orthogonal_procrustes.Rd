@@ -4,12 +4,12 @@
 \alias{solve_orthogonal_procrustes}
 \title{Computes the solution to the orthogonal Procrustes problem}
 \usage{
-solve_orthogonal_procrustes(A, B)
+solve_orthogonal_procrustes(a, b)
 }
 \arguments{
-\item{A}{First input Matrix}
+\item{a}{First input Matrix}
 
-\item{B}{Second input matrix}
+\item{b}{Second input matrix}
 }
 \value{
 The minimum distance between A and B up to an orthogonal
