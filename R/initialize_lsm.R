@@ -1,0 +1,51 @@
+#' Initialize LSM parameters
+#'
+#' @param regression_data List containing the x and y regression matrix/vector
+#' @param n_samples Number of nodes
+#' @param dim_latent Dimension of the latent space
+#' @param z_distribution List containing the information about the distribution
+#' of z
+#' @param link Link function
+#' @param similarity Similarity function
+#'
+#' @return
+initialize_lsm = function(
+  regression_data,
+  n_samples,
+  dim_latent,
+  z_distribution,
+  link,
+  similarity
+) {
+  if (z_distribution$name == "spherical_normal") {
+    # TODO: allow gamma parameters to be taken as input
+    gamma = list()
+    gamma$sd = rgamma(1, 1)
+    z = matrix(
+      rnorm(
+        n_samples * dim_latent,
+        0,
+        gamma$sd
+      ),
+      nrow = n_samples
+    )
+  }
+  z_regression_vector = build_z_regression_vector(n_samples, similarity, z)
+  update_beta_info = update_beta_lsm(
+    x = regression_data$x_regression_matrix,
+    y = regression_data$y_regression_vector,
+    z_regression_vector = z_regression_vector,
+    initial_beta = NULL,
+    initial_intercept = NULL,
+    link = link
+  )
+  intercept = update_beta_info$intercept
+  beta = update_beta_info$beta
+  initialization_data = list(
+    z = z,
+    gamma = gamma,
+    intercept = intercept,
+    beta = beta
+  )
+  return(initialization_data)
+}

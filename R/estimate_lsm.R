@@ -6,8 +6,11 @@
 #' @param y Target in regression format (n * (n - 1) / 2) binary vector
 #' @param node_indices_matrix Matrix indices provided by build_regression_data
 #' @param initial_z Initial value of the latent variables Z
+#' @param initial_gamma Initial value for gamma
 #' @param initial_beta Initial value for beta
 #' @param initial_intercept Initial value for the intercept
+#' @param z_distribution List specifying the name and relevant information about
+#' the distribution of the latent variable z
 #' @param link Link function
 #' @param similarity Similarity function
 #' @param z_norm_threshold Threshold for the norm of latent variables z
@@ -24,8 +27,10 @@ estimate_lsm = function(
   y,
   node_indices_matrix,
   initial_z,
+  initial_gamma,
   initial_beta,
   initial_intercept,
+  z_distribution,
   link,
   similarity,
   z_norm_threshold,
@@ -43,66 +48,69 @@ estimate_lsm = function(
     ncol = dim_beta
   )
   trace_intercept = numeric(n_iterations)
+  # TODO: remove or enhance this trace gamma
+  trace_gamma = numeric(n_iterations)
   trace_loglike = numeric(n_iterations)
+  trace_hlikelihood = numeric(n_iterations)
   trace_z_loglike = numeric(n_samples * n_iterations)
   trace_converged = logical(n_samples * n_iterations)
   trace_update = logical(n_samples * n_iterations)
   update_ratio = numeric(n_samples)
   trace_z_norm_diff = numeric(n_samples * n_iterations)
+  loop_number = 1
   ###
 
   z = initial_z
   convergence_ratio = numeric(n_samples)
-  s = 1
 
+  gamma = initial_gamma
   beta = initial_beta
   intercept = initial_intercept
 
   for (iteration_number in 1:n_iterations) {
+    ### estimate z
     node_order = sample(1:n_samples)
     for (node in node_order) {
       x_node = x[node_indices_matrix[node, ], ]
       y_node = y[node_indices_matrix[node, ]]
-      if (dim_beta > 1) {
-        x_offset = x_node %*% beta + intercept
-      } else {
-        x_offset = x_node * beta + intercept
-      }
-      update_z_info = update_z_lsm(
+      updated_z_info = update_z_lsm(
         node = node,
-        x_offset = x_offset,
+        x_node = x_node,
         y_node = y_node,
-        z_without_node = z[-node, ],
-        z_node_start = z[node, ],
-        link,
-        similarity
+        z = z,
+        gamma = gamma,
+        beta = beta,
+        intercept = intercept,
+        z_distribution = z_distribution,
+        link = link,
+        similarity = similarity
       )
-      trace_converged[s] = update_z_info$converged
-      trace_z_loglike[s] = update_z_info$loglike
+      trace_converged[loop_number] = updated_z_info$converged
+      trace_z_loglike[loop_number] = updated_z_info$loglike
 
-      new_z_node = update_z_info$z_node
+      new_z_node = updated_z_info$z_node
       norm_diff = norm(z[node, ] - new_z_node, "2")
-      trace_z_norm_diff[s] = norm_diff
+      trace_z_norm_diff[loop_number] = norm_diff
       delta_z = min(max_step_norm, norm_diff) * (
         (new_z_node - z[node, ]) / norm_diff
       )
       proposed_z_node = z[node, ] + delta_z
 
-
-      z_loglike = update_z_info$loglike
-      if (update_z_info$converged) {
+      z_loglike = updated_z_info$loglike
+      if (updated_z_info$converged) {
         convergence_ratio[node] = convergence_ratio[node] + 1
         if (!is.na(z_loglike) && (z_loglike != Inf)) {
           if (!any(is.na(proposed_z_node))) {
             if (norm(proposed_z_node, "2") < z_norm_threshold) {
-              trace_update[s] = TRUE
+              trace_update[loop_number] = TRUE
               update_ratio[node] = update_ratio[node] + 1
               z[node, ] = proposed_z_node
             }
           }
         }
       }
-      s = s + 1
+      z[node, ] = updated_z_info$z_node
+      loop_number = loop_number + 1
       if (verbose) {
         cat("\r", rep(" ", 80)) # flush line
         total_iterations = n_initializations * n_iterations
@@ -115,9 +123,22 @@ estimate_lsm = function(
         cat(paste0(" | Iteration progress = ", iteration_progress, "%"))
       }
     }
+    ###
 
+    ### estimate gamma
+    updated_gamma_info = update_gamma_lsm(
+      gamma,
+      z_distribution,
+      z
+    )
+    gamma = updated_gamma_info$gamma
+    logdensity_z = compute_logdensity_z(z, z_distribution, gamma)
+    trace_gamma[iteration_number] = gamma$sd
+    ###
+
+    ### estimate beta
     z_regression_vector = build_z_regression_vector(n_samples, similarity, z)
-    update_beta_info = update_beta_lsm(
+    updated_beta_info = update_beta_lsm(
       x = x,
       y = y,
       z_regression_vector = z_regression_vector,
@@ -126,13 +147,16 @@ estimate_lsm = function(
       link = link
     )
 
-    beta = update_beta_info$beta
-    intercept = update_beta_info$intercept
-    loglike = update_beta_info$loglike
-    glm_object = update_beta_info$glm_object
+    beta = updated_beta_info$beta
+    intercept = updated_beta_info$intercept
+    loglike = updated_beta_info$loglike
+    hlikelihood = loglike + logdensity_z
+    glm_object = updated_beta_info$glm_object
     trace_beta[iteration_number, ] = beta
     trace_intercept[iteration_number] = intercept
-    trace_loglike[iteration_number] = update_beta_info$loglike
+    trace_loglike[iteration_number] = updated_beta_info$loglike
+    trace_hlikelihood[iteration_number] = hlikelihood
+    ###
   }
   convergence_ratio = convergence_ratio / iteration_number
   update_ratio = update_ratio / iteration_number
@@ -141,10 +165,13 @@ estimate_lsm = function(
     intercept = intercept,
     beta = beta,
     z = z,
+    gamma = gamma,
     loglike = loglike,
+    hlikelihood = hlikelihood,
     glm_object = glm_object,
     convergence_ratio = convergence_ratio,
     update_ratio = update_ratio,
+    trace_gamma = trace_gamma,
     trace_beta = trace_beta,
     trace_intercept = trace_intercept,
     trace_loglike = trace_loglike,

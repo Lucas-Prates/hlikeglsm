@@ -11,8 +11,10 @@ estimate_lsm(
   y,
   node_indices_matrix,
   initial_z,
+  initial_gamma,
   initial_beta,
   initial_intercept,
+  z_distribution,
   link,
   similarity,
   z_norm_threshold,
@@ -35,9 +37,14 @@ estimate_lsm(
 
 \item{initial_z}{Initial value of the latent variables Z}
 
+\item{initial_gamma}{Initial value for gamma}
+
 \item{initial_beta}{Initial value for beta}
 
 \item{initial_intercept}{Initial value for the intercept}
+
+\item{z_distribution}{List specifying the name and relevant information about
+the distribution of the latent variable z}
 
 \item{link}{Link function}
 

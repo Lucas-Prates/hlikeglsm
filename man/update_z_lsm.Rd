@@ -6,10 +6,13 @@
 \usage{
 update_z_lsm(
   node,
-  x_offset,
+  x_node,
   y_node,
-  z_without_node,
-  z_node_start,
+  z,
+  gamma,
+  beta,
+  intercept,
+  z_distribution,
   link,
   similarity
 )
@@ -17,15 +20,22 @@ update_z_lsm(
 \arguments{
 \item{node}{Node index being updated}
 
-\item{x_offset}{Offset from the covariates}
-
 \item{y_node}{Target variables for the odes}
+
+\item{gamma}{Parameter of the distribution of z}
+
+\item{z_distribution}{List containing the information about the distribution
+of z}
+
+\item{link}{Link function}
+
+\item{similarity}{Similarity function}
+
+\item{x_offset}{Offset from the covariates}
 
 \item{z_without_node}{z values for all nodes other than the specified}
 
 \item{z_node_start}{z value for the node}
-
-\item{link}{Link function}
 }
 \value{
 Information on the update step for Z: if the optimization

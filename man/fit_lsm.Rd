@@ -8,12 +8,11 @@ fit_lsm(
   x,
   y,
   dim_latent = 2,
+  z_distribution = list(name = "spherical_normal"),
   link = "logit",
   similarity = "dotproduct",
-  initialization_method = "random",
   n_initializations = 1,
   n_iterations = 10,
-  z_initialization_sd = runif(n_initializations, 0.1, 1),
   z_norm_threshold = sqrt(qlogis(0.999)),
   max_step_norm = 0.5,
   model_return = "best",
@@ -23,11 +22,12 @@ fit_lsm(
 \arguments{
 \item{dim_latent}{latent space dimension}
 
+\item{z_distribution}{List specifying the name and relevant information about
+the distribution of the latent variable z}
+
 \item{link}{Link function}
 
 \item{similarity}{Similarity function}
-
-\item{initialization_method}{Initialization method for beta and Z}
 
 \item{n_initializations}{Number of initializations}
 
@@ -44,8 +44,6 @@ likelihood. If 'all', returns models from all initializations}
 \item{X}{Node covariates array (n, n, p)}
 
 \item{Y}{Adjacency matrix}
-
-\item{Z_initialization_sd}{Standard deviation for the initialization of Z}
 
 \item{Z_norm_threshold}{Truncation threshold  applied to Z}
 }
