@@ -20,8 +20,7 @@ estimate_lsm(
   z_norm_threshold,
   max_step_norm,
   n_initializations,
-  current_initialization,
-  verbose
+  current_initialization
 )
 }
 \arguments{
@@ -57,8 +56,6 @@ the distribution of the latent variable z}
 \item{n_initializations}{Number of initializations (used for printing)}
 
 \item{current_initialization}{Current initialization (used for printing)}
-
-\item{verbose}{Remove me latter :)}
 }
 \description{
 Estimate LSM parameters

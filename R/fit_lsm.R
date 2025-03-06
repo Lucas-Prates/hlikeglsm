@@ -14,7 +14,6 @@
 #' @param max_step_norm Z step size in each iteration
 #' @param model_return If 'best', returns only the model with highest
 #' likelihood. If 'all', returns models from all initializations
-#' @param verbose Debugging purposes, remove me latter :)
 #'
 #' @return A LSM object containing the fitted model information
 #' @export
@@ -31,8 +30,7 @@ fit_lsm = function(
   n_iterations = 10,
   z_norm_threshold = sqrt(qlogis(0.999)),
   max_step_norm = 0.5,
-  model_return = "best",
-  verbose = TRUE
+  model_return = "best"
 ) {
   n_samples = nrow(y)
   regression_data = build_regression_data(
@@ -42,7 +40,7 @@ fit_lsm = function(
   )
   best_hlikelihood = -Inf
   best_model_index = NULL
-  trace_best_hlikelihood = numeric(n_initializations)
+  convergence_best_hlikelihood = numeric(n_initializations)
   lsm_objects_list = list()
 
   # TODO: remove this code
@@ -89,8 +87,7 @@ fit_lsm = function(
       z_norm_threshold = z_norm_threshold,
       max_step_norm = max_step_norm,
       n_initializations = n_initializations,
-      current_initialization = i,
-      verbose = verbose
+      current_initialization = i
     )
     class(lsm_object_iteration) = "lsm"
     ###
@@ -99,11 +96,11 @@ fit_lsm = function(
       best_hlikelihood = lsm_object_iteration$hlikelihood
       best_model_index = i
     }
-    trace_best_hlikelihood[i] = best_hlikelihood
+    convergence_best_hlikelihood[i] = best_hlikelihood
   }
   if (model_return == "best") {
     lsm_object = lsm_objects_list[[best_model_index]]
-    lsm_object$trace_best_hlikelihood = trace_best_hlikelihood
+    lsm_object$convergence_best_hlikelihood = convergence_best_hlikelihood
     return(lsm_object)
   }
   if (model_return == "all") {

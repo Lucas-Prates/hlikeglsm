@@ -17,7 +17,6 @@
 #' @param max_step_norm Step size for the updates of z
 #' @param n_initializations Number of initializations (used for printing)
 #' @param current_initialization Current initialization (used for printing)
-#' @param verbose Remove me latter :)
 #'
 #' @return
 estimate_lsm = function(
@@ -36,27 +35,26 @@ estimate_lsm = function(
   z_norm_threshold,
   max_step_norm,
   n_initializations,
-  current_initialization,
-  verbose
+  current_initialization
 ) {
 
   dim_beta = length(initial_beta)
-  ### traces for checking model fitting
-  trace_beta = matrix(
+  ### convergences for checking model fitting
+  convergence_beta = matrix(
     n_iterations * dim_beta,
     nrow = n_iterations,
     ncol = dim_beta
   )
-  trace_intercept = numeric(n_iterations)
-  # TODO: remove or enhance this trace gamma
-  trace_gamma = numeric(n_iterations)
-  trace_loglike = numeric(n_iterations)
-  trace_hlikelihood = numeric(n_iterations)
-  trace_z_loglike = numeric(n_samples * n_iterations)
-  trace_converged = logical(n_samples * n_iterations)
-  trace_update = logical(n_samples * n_iterations)
+  convergence_intercept = numeric(n_iterations)
+  # TODO: remove or enhance this convergence gamma
+  convergence_gamma = numeric(n_iterations)
+  convergence_loglike = numeric(n_iterations)
+  convergence_hlikelihood = numeric(n_iterations)
+  convergence_z_loglike = numeric(n_samples * n_iterations)
+  convergence_converged = logical(n_samples * n_iterations)
+  convergence_update = logical(n_samples * n_iterations)
   update_ratio = numeric(n_samples)
-  trace_z_norm_diff = numeric(n_samples * n_iterations)
+  convergence_z_norm_diff = numeric(n_samples * n_iterations)
   loop_number = 1
   ###
 
@@ -85,12 +83,12 @@ estimate_lsm = function(
         link = link,
         similarity = similarity
       )
-      trace_converged[loop_number] = updated_z_info$converged
-      trace_z_loglike[loop_number] = updated_z_info$loglike
+      convergence_converged[loop_number] = updated_z_info$converged
+      convergence_z_loglike[loop_number] = updated_z_info$loglike
 
       new_z_node = updated_z_info$z_node
       norm_diff = norm(z[node, ] - new_z_node, "2")
-      trace_z_norm_diff[loop_number] = norm_diff
+      convergence_z_norm_diff[loop_number] = norm_diff
       delta_z = min(max_step_norm, norm_diff) * (
         (new_z_node - z[node, ]) / norm_diff
       )
@@ -102,7 +100,7 @@ estimate_lsm = function(
         if (!is.na(z_loglike) && (z_loglike != Inf)) {
           if (!any(is.na(proposed_z_node))) {
             if (norm(proposed_z_node, "2") < z_norm_threshold) {
-              trace_update[loop_number] = TRUE
+              convergence_update[loop_number] = TRUE
               update_ratio[node] = update_ratio[node] + 1
               z[node, ] = proposed_z_node
             }
@@ -111,17 +109,15 @@ estimate_lsm = function(
       }
       z[node, ] = updated_z_info$z_node
       loop_number = loop_number + 1
-      if (verbose) {
-        cat("\r", rep(" ", 80)) # flush line
-        total_iterations = n_initializations * n_iterations
-        total_progress = (current_initialization - 1) * n_iterations
-        total_progress = total_progress + iteration_number
-        total_progress = total_progress / total_iterations
-        total_progress = round(100 * total_progress)
-        cat(paste0("\rTotal progress = ", total_progress, "%"))
-        iteration_progress = round(100 *  iteration_number / n_iterations)
-        cat(paste0(" | Iteration progress = ", iteration_progress, "%"))
-      }
+      cat("\r", rep(" ", 80)) # flush line
+      total_iterations = n_initializations * n_iterations
+      total_progress = (current_initialization - 1) * n_iterations
+      total_progress = total_progress + iteration_number
+      total_progress = total_progress / total_iterations
+      total_progress = round(100 * total_progress)
+      cat(paste0("\rTotal progress = ", total_progress, "%"))
+      iteration_progress = round(100 *  iteration_number / n_iterations)
+      cat(paste0(" | Iteration progress = ", iteration_progress, "%"))
     }
     ###
 
@@ -133,7 +129,7 @@ estimate_lsm = function(
     )
     gamma = updated_gamma_info$gamma
     logdensity_z = compute_logdensity_z(z, z_distribution, gamma)
-    trace_gamma[iteration_number] = gamma$sd
+    convergence_gamma[iteration_number] = gamma$sd
     ###
 
     ### estimate beta
@@ -152,10 +148,10 @@ estimate_lsm = function(
     loglike = updated_beta_info$loglike
     hlikelihood = loglike + logdensity_z
     glm_object = updated_beta_info$glm_object
-    trace_beta[iteration_number, ] = beta
-    trace_intercept[iteration_number] = intercept
-    trace_loglike[iteration_number] = updated_beta_info$loglike
-    trace_hlikelihood[iteration_number] = hlikelihood
+    convergence_beta[iteration_number, ] = beta
+    convergence_intercept[iteration_number] = intercept
+    convergence_loglike[iteration_number] = updated_beta_info$loglike
+    convergence_hlikelihood[iteration_number] = hlikelihood
     ###
   }
   convergence_ratio = convergence_ratio / iteration_number
@@ -171,13 +167,13 @@ estimate_lsm = function(
     glm_object = glm_object,
     convergence_ratio = convergence_ratio,
     update_ratio = update_ratio,
-    trace_gamma = trace_gamma,
-    trace_beta = trace_beta,
-    trace_intercept = trace_intercept,
-    trace_loglike = trace_loglike,
-    trace_converged = trace_converged,
-    trace_update = trace_update,
-    trace_z_norm_diff = trace_z_norm_diff
+    convergence_gamma = convergence_gamma,
+    convergence_beta = convergence_beta,
+    convergence_intercept = convergence_intercept,
+    convergence_loglike = convergence_loglike,
+    convergence_converged = convergence_converged,
+    convergence_update = convergence_update,
+    convergence_z_norm_diff = convergence_z_norm_diff
   )
   return(lsm_info)
 }

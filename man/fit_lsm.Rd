@@ -15,8 +15,7 @@ fit_lsm(
   n_iterations = 10,
   z_norm_threshold = sqrt(qlogis(0.999)),
   max_step_norm = 0.5,
-  model_return = "best",
-  verbose = TRUE
+  model_return = "best"
 )
 }
 \arguments{
@@ -38,8 +37,6 @@ initialization}
 
 \item{model_return}{If 'best', returns only the model with highest
 likelihood. If 'all', returns models from all initializations}
-
-\item{verbose}{Debugging purposes, remove me latter :)}
 
 \item{X}{Node covariates array (n, n, p)}
 
