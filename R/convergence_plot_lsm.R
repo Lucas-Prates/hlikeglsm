@@ -85,8 +85,14 @@ convergence_plot = function(lsm_obj, parameter, true_value = NULL) {
     )
     abline(h = 0, col = "red", lty = "dashed")
   } else {
-    stop("The convergence plot is not avaiable for the parameter.
-         Valid options are: 'beta', 'intercept', 'gamma' and 'z' ")
+    stop_message = paste0(
+      "The convergence plot is not available for the parameter. Valid options ",
+      "are: 'beta', 'intercept', 'gamma' and 'z' ")
+    stop(stop_message)
   }
-  return()
+  warning_message = paste0(
+    "The convergence plot is used to check the convergence of the numerical ",
+    "algorithm, not the statistical convergence.")
+  warning(warning_message)
+  return(invisible())
 }
