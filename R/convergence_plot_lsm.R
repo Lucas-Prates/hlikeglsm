@@ -22,9 +22,8 @@ convergence_plot = function(lsm_obj, parameter, true_value = NULL) {
       }
     }
 
-    user_mfrow = par()$mfrow
     mfrow_dim = ceiling(sqrt(dim_beta))
-    par(mfrow = c(mfrow_dim, mfrow_dim))
+    user_par = par(mfrow = c(mfrow_dim, mfrow_dim))
     for (i in 1:dim_beta) {
       if (!is.null(true_value)) {
         ylim = c(
@@ -43,7 +42,7 @@ convergence_plot = function(lsm_obj, parameter, true_value = NULL) {
         abline(h = true_value[i], col = "red", lty = "dashed")
       }
     }
-    par(mfrow = user_mfrow)
+    on.exit(par(user_par))
   } else if (parameter == "intercept") {
     ylim = c(
       min(lsm_obj$convergence_intercept, true_value),
@@ -87,12 +86,14 @@ convergence_plot = function(lsm_obj, parameter, true_value = NULL) {
   } else {
     stop_message = paste0(
       "The convergence plot is not available for the parameter. Valid options ",
-      "are: 'beta', 'intercept', 'gamma' and 'z' ")
+      "are: 'beta', 'intercept', 'gamma' and 'z' "
+    )
     stop(stop_message)
   }
   warning_message = paste0(
     "The convergence plot is used to check the convergence of the numerical ",
-    "algorithm, not the statistical convergence.")
+    "algorithm, not the statistical convergence."
+  )
   warning(warning_message)
   return(invisible())
 }

@@ -56,10 +56,9 @@ build_regression_data = function(n_samples, x, y) {
 #' between z. The row number associated with similarity(z_i, z_j) can be
 #' obtained from 'node_indices_matrix' computed in 'build_regression_data'.
 #' @export
-build_z_regression_vector = function(n_samples, similarity, z) {
+build_z_regression_vector = function(n_samples, similarity_function, z) {
   z_regression_vector = numeric(choose(n_samples, 2))
   row_number = 0
-  similarity_function = create_similarity_function(similarity)
   for (i in 1:(n_samples - 1)) {
     for (j in (i + 1):(n_samples)) {
       row_number = row_number + 1

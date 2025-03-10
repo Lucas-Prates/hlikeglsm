@@ -28,7 +28,7 @@ rlsm = function(
   link = "logit",
   similarity = "dotproduct",
   x_sampler = create_x_sampler_rnorm(dim_beta = length(beta)),
-  z_sampler = create_z_sampler_gmm()
+  z_sampler = create_z_sampler_spherical_normal()
 ) {
 
   # wrappers setup
@@ -71,6 +71,40 @@ rlsm = function(
   class(lsm_data) = "lsm_data"
 
   return(lsm_data)
+}
+
+#' Creates a sampler for latent variables using a Spherical Gaussian
+#'
+#' @param dim_latent Dimension of latent space
+#' @param sigma Standard deviation of the Spherical Gaussian
+#'
+#' @return A sampler function for z. The sampler returns a list with two keys,
+#' "z" and "parameters". The "z" key contains a (n_samples, dim_latent) matrix
+#' of the latent variables. The "parameters" key contains all metadata used
+#' to sample the variables.
+#' @export
+#'
+#' @examples
+create_z_sampler_spherical_normal = function(
+  dim_latent = 2L,
+  sigma = 1
+){
+  z_sampler = function(n_samples){
+    z = matrix(
+      rnorm(n_samples * dim_latent, 0, sigma),
+      nrow = n_samples,
+      ncol = dim_latent
+    )
+    parameters = list(
+      sigma = sigma
+    )
+    latent_info = list(
+      z = z,
+      parameters = parameters
+    )
+    return(latent_info)
+  }
+  return(z_sampler)
 }
 
 #' Creates a sampler for latent variables using a Spherical Gaussian
@@ -170,6 +204,9 @@ create_x_sampler_rnorm = function(
   sampler_x = function(n_samples) {
     x = array(rnorm(n_samples * n_samples * dim_beta, mu, sigma),
               dim = c(n_samples, n_samples, dim_beta))
+    for (k in 1:dim_beta){
+      x[, , k] = (x[, , k] + t(x[, , k])) / 2
+    }
     x_info = list(
       x = x,
       parameters = list(mu = mu, sigma = sigma)

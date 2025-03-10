@@ -53,7 +53,7 @@ update_z_lsm = function(
     update_info$loglike = logLik(glm_model)
     z_node = glm_model$coefficients
   } else if (similarity == "euclidian_norm") {
-    print("iao")
+    print("TODO: implement this!")
   } else {
     stop(
       "We currently only support model fitting for the 'dotproduct' similarity!"

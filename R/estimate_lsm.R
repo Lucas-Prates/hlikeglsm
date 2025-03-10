@@ -39,6 +39,7 @@ estimate_lsm = function(
 ) {
 
   dim_beta = length(initial_beta)
+  similarity_function = create_similarity_function(similarity)
   ### convergences for checking model fitting
   convergence_beta = matrix(
     n_iterations * dim_beta,
@@ -133,7 +134,11 @@ estimate_lsm = function(
     ###
 
     ### estimate beta
-    z_regression_vector = build_z_regression_vector(n_samples, similarity, z)
+    z_regression_vector = build_z_regression_vector(
+      n_samples,
+      similarity_function,
+      z
+    )
     updated_beta_info = update_beta_lsm(
       x = x,
       y = y,

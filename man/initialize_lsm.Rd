@@ -10,7 +10,7 @@ initialize_lsm(
   dim_latent,
   z_distribution,
   link,
-  similarity
+  similarity_function
 )
 }
 \arguments{
@@ -25,7 +25,7 @@ of z}
 
 \item{link}{Link function}
 
-\item{similarity}{Similarity function}
+\item{similarity_function}{Similarity function}
 }
 \description{
 Initialize LSM parameters

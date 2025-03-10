@@ -6,7 +6,7 @@
 #' @param z_distribution List containing the information about the distribution
 #' of z
 #' @param link Link function
-#' @param similarity Similarity function
+#' @param similarity_function Similarity function
 #'
 #' @return
 initialize_lsm = function(
@@ -15,7 +15,7 @@ initialize_lsm = function(
   dim_latent,
   z_distribution,
   link,
-  similarity
+  similarity_function
 ) {
   if (z_distribution$name == "spherical_normal") {
     # TODO: allow gamma parameters to be taken as input
@@ -30,7 +30,11 @@ initialize_lsm = function(
       nrow = n_samples
     )
   }
-  z_regression_vector = build_z_regression_vector(n_samples, similarity, z)
+  z_regression_vector = build_z_regression_vector(
+    n_samples,
+    similarity_function,
+    z
+  )
   update_beta_info = update_beta_lsm(
     x = regression_data$x_regression_matrix,
     y = regression_data$y_regression_vector,

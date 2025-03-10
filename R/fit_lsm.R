@@ -1,12 +1,11 @@
 #' Fits a Latent Space Model
 #'
-#' @param X Node covariates array (n, n, p)
-#' @param Y Adjacency matrix
-#' @param dim_latent latent space dimension
+#' @param x Node covariates array (n, n, p)
+#' @param y Adjacency matrix
 #' @param z_distribution List specifying the name and relevant information about
 #' the distribution of the latent variable z
-#' @param link Link function
-#' @param similarity Similarity function
+#' @param link String containing the name of the Link function
+#' @param similarity String containing the name of the similarity function
 #' @param n_initializations Number of initializations
 #' @param n_iterations Number of iterations for beta and Z in each
 #' initialization
@@ -22,8 +21,7 @@
 fit_lsm = function(
   x,
   y,
-  dim_latent = 2,
-  z_distribution = list(name = "spherical_normal"),
+  z_distribution = list(name = "spherical_normal", dim_latent = 2),
   link = "logit",
   similarity = "dotproduct",
   n_initializations = 1,
@@ -33,11 +31,14 @@ fit_lsm = function(
   model_return = "best"
 ) {
   n_samples = nrow(y)
+  dim_latent = z_distribution$dim_latent
   regression_data = build_regression_data(
     n_samples,
     x,
     y
   )
+  similarity_function = create_similarity_function(similarity)
+  link_function = create_link_function(link)
   best_hlikelihood = -Inf
   best_model_index = NULL
   convergence_best_hlikelihood = numeric(n_initializations)
@@ -62,7 +63,7 @@ fit_lsm = function(
       dim_latent,
       z_distribution,
       link,
-      similarity
+      similarity_function
     )
     ###
     initial_z = initialization_data$z
@@ -89,6 +90,44 @@ fit_lsm = function(
       n_initializations = n_initializations,
       current_initialization = i
     )
+
+    eta_predictions_info = compute_eta_predictions(
+      n_samples,
+      x,
+      lsm_object_iteration$z,
+      lsm_object_iteration$beta,
+      link_function,
+      similarity_function
+    )
+    lsm_object_iteration$eta = eta_predictions_info$eta
+    lsm_object_iteration$predictions = eta_predictions_info$predictions
+    beta_var = compute_beta_var(
+      x = x,
+      z = lsm_object_iteration$z,
+      beta = lsm_object_iteration$beta,
+      gamma = lsm_object_iteration$gamma,
+      eta = lsm_object_iteration$eta,
+      predictions = lsm_object_iteration$predictions,
+      z_distribution = z_distribution,
+      link = link,
+      similarity = similarity
+    )
+    lsm_object_iteration$beta_var = beta_var
+
+    # set metadata
+    metadata = create_metadata(
+      n_samples = n_samples,
+      dim_latent = dim_latent,
+      z_distribution = z_distribution,
+      link = link,
+      similarity = similarity,
+      n_iterations = n_iterations,
+      n_initializations = n_initializations,
+      z_norm_threshold = z_norm_threshold,
+      max_step_norm = max_step_norm,
+      model_return = model_return
+    )
+    lsm_object_iteration$metadata = metadata
     class(lsm_object_iteration) = "lsm"
     ###
     lsm_objects_list[[i]] = lsm_object_iteration

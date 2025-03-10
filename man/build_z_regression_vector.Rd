@@ -4,7 +4,7 @@
 \alias{build_z_regression_vector}
 \title{Transforms Z into regression data format}
 \usage{
-build_z_regression_vector(n_samples, similarity, z)
+build_z_regression_vector(n_samples, similarity_function, z)
 }
 \arguments{
 \item{n_samples}{Number of samples}

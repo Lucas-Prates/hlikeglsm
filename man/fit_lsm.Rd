@@ -7,8 +7,7 @@
 fit_lsm(
   x,
   y,
-  dim_latent = 2,
-  z_distribution = list(name = "spherical_normal"),
+  z_distribution = list(name = "spherical_normal", dim_latent = 2),
   link = "logit",
   similarity = "dotproduct",
   n_initializations = 1,
@@ -19,14 +18,16 @@ fit_lsm(
 )
 }
 \arguments{
-\item{dim_latent}{latent space dimension}
+\item{x}{Node covariates array (n, n, p)}
+
+\item{y}{Adjacency matrix}
 
 \item{z_distribution}{List specifying the name and relevant information about
 the distribution of the latent variable z}
 
-\item{link}{Link function}
+\item{link}{String containing the name of the Link function}
 
-\item{similarity}{Similarity function}
+\item{similarity}{String containing the name of the similarity function}
 
 \item{n_initializations}{Number of initializations}
 
@@ -37,10 +38,6 @@ initialization}
 
 \item{model_return}{If 'best', returns only the model with highest
 likelihood. If 'all', returns models from all initializations}
-
-\item{X}{Node covariates array (n, n, p)}
-
-\item{Y}{Adjacency matrix}
 
 \item{Z_norm_threshold}{Truncation threshold  applied to Z}
 }

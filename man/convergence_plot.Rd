@@ -4,13 +4,17 @@
 \alias{convergence_plot}
 \title{Shows a convergence plot for a fitted Latent Space Model}
 \usage{
-convergence_plot(lsm_obj, parameter)
+convergence_plot(lsm_obj, parameter, true_value = NULL)
 }
 \arguments{
 \item{lsm_obj}{A LSM object containing the fitted model information}
 
-\item{parameter}{The parameter which the user wants to display the convergence
-plot. The available options are: "intercept", "beta", "gamma" and "z".}
+\item{parameter}{The parameter which the user wants to display the
+convergence plot. The available options are: "intercept", "beta", "gamma"
+and "z".}
+
+\item{true_value}{The true value of the parameter, if known. The value is
+marked as a dashed red line in the convergence plots.}
 }
 \description{
 Shows a convergence plot for a fitted Latent Space Model
