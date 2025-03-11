@@ -7,14 +7,14 @@
 create_similarity_function = function(similarity) {
   switch(
     similarity,
-    dotproduct = {
+    inner_product = {
       similarity_function = function(zi, zj) {return(zi %*% zj)}
     },
     norm = {
       similarity_function = function(zi, zj) {return(- norm(zi - zj, "2"))}
     },
     stop("Invalid similarity function! Available functions are
-         ('dotproduct', 'norm') ")
+         ('inner_product', 'norm') ")
   )
   return(similarity_function)
 }

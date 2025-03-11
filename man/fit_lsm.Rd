@@ -9,10 +9,10 @@ fit_lsm(
   y,
   z_distribution = list(name = "spherical_normal", dim_latent = 2),
   link = "logit",
-  similarity = "dotproduct",
-  n_initializations = 1,
-  n_iterations = 10,
-  z_norm_threshold = sqrt(qlogis(0.999)),
+  similarity = "inner_product",
+  n_initializations = 3,
+  n_iterations = 30,
+  z_norm_threshold = NULL,
   max_step_norm = 0.5,
   model_return = "best"
 )
@@ -39,7 +39,9 @@ initialization}
 \item{model_return}{If 'best', returns only the model with highest
 likelihood. If 'all', returns models from all initializations}
 
-\item{Z_norm_threshold}{Truncation threshold  applied to Z}
+\item{Z_norm_threshold}{Truncation threshold applied to Z. If NULL, then the
+applied threshold is set to the following equation:
+(sqrt(plogis(0.999)) * (0.5 + (samplesize / 100)))}
 }
 \value{
 A LSM object containing the fitted model information

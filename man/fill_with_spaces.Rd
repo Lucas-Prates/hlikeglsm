@@ -2,10 +2,19 @@
 % Please edit documentation in R/summary_lsm.R
 \name{fill_with_spaces}
 \alias{fill_with_spaces}
-\title{Complements a string with spaces until it meets a given size}
+\title{Completes a string with spaces to the right until it has a given size}
 \usage{
 fill_with_spaces(input_string, total_size = 19)
 }
+\arguments{
+\item{input_string}{The string to be formatted}
+
+\item{total_size}{The final size of the string counting the number of spaces
+to the right}
+}
+\value{
+The formatted string
+}
 \description{
-Complements a string with spaces until it meets a given size
+Completes a string with spaces to the right until it has a given size
 }

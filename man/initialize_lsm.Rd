@@ -27,6 +27,10 @@ of z}
 
 \item{similarity_function}{Similarity function}
 }
+\value{
+Returns a list with initialized values of z, gamma, beta and the
+intercept
+}
 \description{
 Initialize LSM parameters
 }

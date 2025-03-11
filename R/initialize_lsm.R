@@ -8,7 +8,8 @@
 #' @param link Link function
 #' @param similarity_function Similarity function
 #'
-#' @return
+#' @return Returns a list with initialized values of z, gamma, beta and the
+#' intercept
 initialize_lsm = function(
   regression_data,
   n_samples,

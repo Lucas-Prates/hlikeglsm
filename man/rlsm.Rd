@@ -9,9 +9,9 @@ rlsm(
   intercept = 0,
   beta = 1,
   link = "logit",
-  similarity = "dotproduct",
+  similarity = "inner_product",
   x_sampler = create_x_sampler_rnorm(dim_beta = length(beta)),
-  z_sampler = create_z_sampler_gmm()
+  z_sampler = create_z_sampler_spherical_normal()
 )
 }
 \arguments{
@@ -27,7 +27,7 @@ Available link functions: c("logit", "probit").}
 
 \item{similarity}{Name of the similarity function mapping pair of latent
 variables to real numbers. Available similarity functions:
-c("dotproduct", "norm2").}
+c("inner_product", "norm2").}
 
 \item{sampler_x}{Sampler function for covariate matrix. Receives as input the
 sample size. Must return a (n, n, p) array. Default considers independent

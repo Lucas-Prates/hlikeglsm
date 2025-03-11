@@ -8,7 +8,7 @@
 #' Available link functions: c("logit", "probit").
 #' @param similarity Name of the similarity function mapping pair of latent
 #' variables to real numbers. Available similarity functions:
-#' c("dotproduct", "norm2").
+#' c("inner_product", "norm2").
 #' @param sampler_x Sampler function for covariate matrix. Receives as input the
 #' sample size. Must return a (n, n, p) array. Default considers independent
 #' identically Gaussian distributed covariates X.
@@ -26,7 +26,7 @@ rlsm = function(
   intercept = 0,
   beta = 1,
   link = "logit",
-  similarity = "dotproduct",
+  similarity = "inner_product",
   x_sampler = create_x_sampler_rnorm(dim_beta = length(beta)),
   z_sampler = create_z_sampler_spherical_normal()
 ) {
@@ -88,14 +88,15 @@ rlsm = function(
 create_z_sampler_spherical_normal = function(
   dim_latent = 2L,
   sigma = 1
-){
-  z_sampler = function(n_samples){
+) {
+  z_sampler = function(n_samples) {
     z = matrix(
       rnorm(n_samples * dim_latent, 0, sigma),
       nrow = n_samples,
       ncol = dim_latent
     )
     parameters = list(
+      distribution_name = "spherical_normal",
       sigma = sigma
     )
     latent_info = list(
@@ -166,6 +167,7 @@ create_z_sampler_gmm = function(
       }
     }
     parameters = list(
+      distribution_name = "gmm",
       dim_latent = dim_latent,
       n_communities = n_communities,
       communities_prob = communities_prob,

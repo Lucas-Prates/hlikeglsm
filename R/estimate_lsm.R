@@ -18,7 +18,8 @@
 #' @param n_initializations Number of initializations (used for printing)
 #' @param current_initialization Current initialization (used for printing)
 #'
-#' @return
+#' @return Returns a list containing estimated values for the parameters and
+#' for the latent variables
 estimate_lsm = function(
   n_iterations,
   n_samples,
@@ -87,6 +88,8 @@ estimate_lsm = function(
       convergence_converged[loop_number] = updated_z_info$converged
       convergence_z_loglike[loop_number] = updated_z_info$loglike
 
+      ### To avoid z going to inf because a node has no links
+      ### we impose some restrictions
       new_z_node = updated_z_info$z_node
       norm_diff = norm(z[node, ] - new_z_node, "2")
       convergence_z_norm_diff[loop_number] = norm_diff
@@ -108,7 +111,7 @@ estimate_lsm = function(
           }
         }
       }
-      z[node, ] = updated_z_info$z_node
+      ###
       loop_number = loop_number + 1
       cat("\r", rep(" ", 80)) # flush line
       total_iterations = n_initializations * n_iterations

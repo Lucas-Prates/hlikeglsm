@@ -11,6 +11,13 @@
   ...
 )
 }
+\arguments{
+\item{lsm_obj}{A fitted lsm object}
+
+\item{digits}{Threshold for printing numeric values in the table}
+
+\item{confint_level}{Confidence interval level displayed in the table}
+}
 \description{
 Print the summary of a fitted lsm model
 }

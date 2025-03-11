@@ -32,7 +32,7 @@ update_z_lsm = function(
   #  family = stats::binomial(link = link),
   #  start = z_node_start
   #))
-  if (similarity == "dotproduct") {
+  if (similarity == "inner_product") {
     # does not have intercept by default
     z_without_node = z[-node, ]
     z_node_start = z[node, ]
@@ -56,7 +56,8 @@ update_z_lsm = function(
     print("TODO: implement this!")
   } else {
     stop(
-      "We currently only support model fitting for the 'dotproduct' similarity!"
+      "We currently only support model fitting for the 'inner_product'
+      similarity!"
     )
   }
   if (z_distribution$name == "spherical_normal") {

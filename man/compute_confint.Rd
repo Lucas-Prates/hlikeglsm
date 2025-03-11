@@ -6,6 +6,17 @@
 \usage{
 compute_confint(estimated_value, sd, level)
 }
+\arguments{
+\item{estimated_value}{The parameter estimated value}
+
+\item{sd}{Standard deviation of the estimator}
+
+\item{level}{Confidence level for the interval}
+}
+\value{
+A 2-tuple containing the (lower, upper) values of the confidence
+interval
+}
 \description{
 Compute asymptotic normal symmetric confidence interval for the summary table
 }

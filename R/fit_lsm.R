@@ -9,7 +9,9 @@
 #' @param n_initializations Number of initializations
 #' @param n_iterations Number of iterations for beta and Z in each
 #' initialization
-#' @param Z_norm_threshold Truncation threshold  applied to Z
+#' @param Z_norm_threshold Truncation threshold applied to Z. If NULL, then the
+#' applied threshold is set to the following equation:
+#' (sqrt(plogis(0.999)) * (0.5 + (samplesize / 100)))
 #' @param max_step_norm Z step size in each iteration
 #' @param model_return If 'best', returns only the model with highest
 #' likelihood. If 'all', returns models from all initializations
@@ -23,14 +25,17 @@ fit_lsm = function(
   y,
   z_distribution = list(name = "spherical_normal", dim_latent = 2),
   link = "logit",
-  similarity = "dotproduct",
-  n_initializations = 1,
-  n_iterations = 10,
-  z_norm_threshold = sqrt(qlogis(0.999)),
+  similarity = "inner_product",
+  n_initializations = 3,
+  n_iterations = 30,
+  z_norm_threshold = NULL,
   max_step_norm = 0.5,
   model_return = "best"
 ) {
   n_samples = nrow(y)
+  if (is.null(z_norm_threshold)) {
+    z_norm_threshold = sqrt(qlogis(0.999)) * (0.5 + (n_samples / 100))
+  }
   dim_latent = z_distribution$dim_latent
   regression_data = build_regression_data(
     n_samples,
@@ -43,17 +48,6 @@ fit_lsm = function(
   best_model_index = NULL
   convergence_best_hlikelihood = numeric(n_initializations)
   lsm_objects_list = list()
-
-  # TODO: remove this code
-  #if (initialization_method == "mds") {
-  #  z = cmdscale(dist(y))
-  #  z_regression_vector_mds = build_z_regression_vector(
-  #    n_samples,
-  #    similarity,
-  #    z
-  #  )
-  #  mds_factor_vector = seq(1 / n_initializations, 1, 1 / n_initializations)
-  #}
 
   for (i in 1:n_initializations) {
     ### Initialization
@@ -101,6 +95,8 @@ fit_lsm = function(
     )
     lsm_object_iteration$eta = eta_predictions_info$eta
     lsm_object_iteration$predictions = eta_predictions_info$predictions
+
+    ### compute beta variance-covariance matrix
     beta_var = compute_beta_var(
       x = x,
       z = lsm_object_iteration$z,
@@ -113,16 +109,17 @@ fit_lsm = function(
       similarity = similarity
     )
     lsm_object_iteration$beta_var = beta_var
+    ###
 
     # set metadata
-    metadata = create_metadata(
+    metadata = create_lsm_metadata(
       n_samples = n_samples,
       dim_latent = dim_latent,
       z_distribution = z_distribution,
       link = link,
       similarity = similarity,
-      n_iterations = n_iterations,
       n_initializations = n_initializations,
+      n_iterations = n_iterations,
       z_norm_threshold = z_norm_threshold,
       max_step_norm = max_step_norm,
       model_return = model_return
@@ -140,6 +137,9 @@ fit_lsm = function(
   if (model_return == "best") {
     lsm_object = lsm_objects_list[[best_model_index]]
     lsm_object$convergence_best_hlikelihood = convergence_best_hlikelihood
+    if (any(is.na(lsm_object$beta_var))) {
+      warning("The variance-covariance matrix for beta was singular.")
+    }
     return(lsm_object)
   }
   if (model_return == "all") {

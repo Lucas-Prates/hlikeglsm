@@ -57,6 +57,10 @@ the distribution of the latent variable z}
 
 \item{current_initialization}{Current initialization (used for printing)}
 }
+\value{
+Returns a list containing estimated values for the parameters and
+for the latent variables
+}
 \description{
 Estimate LSM parameters
 }

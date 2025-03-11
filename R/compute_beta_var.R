@@ -28,7 +28,16 @@ compute_beta_var = function(
     link,
     similarity
   )
-  beta_var = solve(i_bb - i_beta_z_dependence_term)
+  dim_beta = length(beta)
+  beta_var = matrix(NA, nrow = dim_beta + 1, ncol = dim_beta + 1)
+  tryCatch(
+    expr = {
+      beta_var = solve(i_bb - i_beta_z_dependence_term)
+    },
+    error = function(e) {
+      return()
+    }
+  )
 
   return(beta_var)
 }
@@ -47,15 +56,15 @@ compute_fisher_beta_beta = function(
   if (link == "logit") {
     w = predictions * (1 - predictions)
   }
-  for (k in 1:(dim_beta + 1) ) {
-    if (k == 1){
+  for (k in 1:(dim_beta + 1)) {
+    if (k == 1) {
       x_k = 1
     } else {
       # offset because of the intercept
       x_k = x[, , k - 1]
     }
     for (r in 1:(dim_beta + 1)) {
-      if (r == 1){
+      if (r == 1) {
         x_r = 1
       } else {
         # offset because of the intercept
@@ -93,7 +102,7 @@ compute_dependence_term = function(
   if (link == "logit") {
     w = predictions * (1 - predictions)
   }
-  if (similarity == "dotproduct") {
+  if (similarity == "inner_product") {
     alpha_diff = function(z_i, z_j) {return(z_j)}
   }
   if (similarity == "euclidian_norm") {

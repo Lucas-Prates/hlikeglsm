@@ -1,4 +1,11 @@
 #' Compute asymptotic normal symmetric confidence interval for the summary table
+#'
+#' @param estimated_value The parameter estimated value
+#' @param sd Standard deviation of the estimator
+#' @param level Confidence level for the interval
+#'
+#' @return A 2-tuple containing the (lower, upper) values of the confidence
+#' interval
 compute_confint = function(
   estimated_value,
   sd,
@@ -10,7 +17,13 @@ compute_confint = function(
   return(c(lower, upper))
 }
 
-#' Complements a string with spaces until it meets a given size
+#' Completes a string with spaces to the right until it has a given size
+#'
+#' @param input_string The string to be formatted
+#' @param total_size The final size of the string counting the number of spaces
+#' to the right
+#'
+#' @return The formatted string
 fill_with_spaces = function(
   input_string,
   total_size = 19
@@ -23,9 +36,70 @@ fill_with_spaces = function(
   return(formated_string)
 }
 
+#' Formats a confidence interval output for the lsm summary
+#'
+#' @param confint_info 2-tuple containing the confidence interval information:
+#' (lower, upper) values.
+#' @param digits Digits threshold for printing
+#'
+#' @return The formated string with the confidence interval information
+format_confint_str = function(confint_info, digits) {
+  if (confint_info[1] < 0) {
+    confint_str_prefix = paste0(
+      "(",
+      format(round(confint_info[1], digits), nsmall = digits)
+    )
+  } else {
+    confint_str_prefix = paste0(
+      "( ",
+      format(round(confint_info[1], digits), nsmall = digits)
+    )
+  }
+  if (confint_info[2] < 0) {
+    confint_str_suffix = format(round(confint_info[2], digits), nsmall = digits)
+  } else {
+    confint_str_suffix = paste0(
+      " ",
+      format(round(confint_info[2], digits), nsmall = digits)
+    )
+  }
+  confint_str = paste0(
+    confint_str_prefix,
+    " ; ",
+    confint_str_suffix,
+    ")",
+    collapse = ""
+  )
+  return(confint_str)
+}
+
+#' Formats parameter value for alignment in lsm summary
+#'
+#' @param parameter_value Value of the parameter
+#' @param digits Digits threshold for printing
+format_parameter_value_str = function(parameter_value, digits) {
+  if (parameter_value < 0) {
+    parameter_value_str = format(
+      round(parameter_value, digits),
+      nsmall = digits
+    )
+  } else {
+    parameter_value_str = paste0(
+      " ",
+      format(round(parameter_value, digits))
+    )
+  }
+  return(parameter_value_str)
+}
+
 #' Print the summary of a fitted lsm model
+#'
+#' @param lsm_obj A fitted lsm object
+#' @param digits Threshold for printing numeric values in the table
+#' @param confint_level Confidence interval level displayed in the table
+#'
 #' @export
-summary.lsm = function (
+summary.lsm = function(
   lsm_obj,
   digits = max(3L, getOption("digits") - 3L),
   confint_level = 0.95,
@@ -60,7 +134,7 @@ summary.lsm = function (
   )
   header = paste0(
     fill_with_spaces("  Coefficient"),
-    fill_with_spaces("  Estimated value"),
+    fill_with_spaces("Estimated value"),
     fill_with_spaces("  Sd"),
     fill_with_spaces(
       paste0("Asymp. Conf. Int. ", round(100 * confint_level, 1), "%")
@@ -71,39 +145,30 @@ summary.lsm = function (
   param_value = lsm_obj$intercept
   # TODO: remember to check why there are negative values in var diagonal
   param_sd = sqrt(abs(lsm_obj$beta_var[1, 1]))
-  confinf_info = compute_confint(param_value, param_sd, confint_level)
+  confint_info = compute_confint(param_value, param_sd, confint_level)
   row_intercept = paste0(
     fill_with_spaces("  (Intercept)"),
-    fill_with_spaces(paste0("  ", round(param_value, digits))),
+    fill_with_spaces(format_parameter_value_str(param_value, digits)),
     fill_with_spaces(paste0("  ", round(param_sd, digits))),
     fill_with_spaces(
-      paste0(
-        round(confinf_info[1], digits),
-        ",",
-        round(confinf_info[2], digits),
-        collapse = ""
-      )
+      format_confint_str(confint_info, digits)
     ),
     "\n"
   )
   cat(header)
   cat("\n")
   cat(row_intercept)
-  for (i in 1:length(lsm_obj$beta)) {
+  dim_beta = length(lsm_obj$beta)
+  for (i in 1:dim_beta) {
     param_value = lsm_obj$beta[i]
     param_sd = sqrt(abs(lsm_obj$beta_var[i + 1, i + 1]))
-    confinf_info = compute_confint(param_value, param_sd, confint_level)
+    confint_info = compute_confint(param_value, param_sd, confint_level)
     row = paste0(
       fill_with_spaces(paste0("  Beta", i)),
-      fill_with_spaces(paste0("  ", round(param_value, digits))),
+      fill_with_spaces(format_parameter_value_str(param_value, digits)),
       fill_with_spaces(paste0("  ", round(param_sd, digits))),
       fill_with_spaces(
-        paste0(
-          round(confinf_info[1], digits),
-          ",",
-          round(confinf_info[2], digits),
-          collapse = ""
-        )
+        format_confint_str(confint_info, digits)
       ),
       "\n"
     )
@@ -123,13 +188,15 @@ summary.lsm = function (
   )
   header = paste0(
     fill_with_spaces("  Coefficient"),
-    fill_with_spaces("  Estimated value"),
+    fill_with_spaces("Estimated value"),
     "\n"
   )
   if (lsm_obj$metadata$z_distribution$name == "spherical_normal") {
     row = paste0(
       fill_with_spaces("  Sigma"),
-      fill_with_spaces(round(lsm_obj$gamma$sd, digits)),
+      fill_with_spaces(
+        format(round(lsm_obj$gamma$sd, digits), nsmall = digits)
+      ),
       "\n"
     )
     cat(header)
@@ -144,5 +211,5 @@ summary.lsm = function (
     )
   )
   ###
-  invisible(lsm_obj)
+  return(invisible(lsm_obj))
 }
