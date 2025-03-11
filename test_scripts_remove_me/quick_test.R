@@ -1,4 +1,4 @@
-library(lsmml)
+library(hlikelsm)
 library(igraph)
 
 sigma = 1.6
@@ -23,7 +23,6 @@ lsm_result = fit_lsm(
   y,
   n_iterations = 20,
   n_initializations = 3,
-  max_step_norm = 0.5
 )
 
 summary(lsm_result, confint_level = 0.99)

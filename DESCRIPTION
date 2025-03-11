@@ -1,10 +1,10 @@
-Package: lsmml
-Title: Fits the Latent Space Model using Maximum Likelihood
+Package: hlikelsm
+Title: Fits the Latent Space Model using H-Likelihood Theory
 Version: 0.0.0.9000
 Authors@R: 
     person("Lucas", "Prates", , "lprates@usp.com", role = c("aut", "cre"))
 Description: Provides functionality to simulate, fit, and test hypothesis 
-    in the Latent Space Model.
+    in the Latent Space Model using h-likelihood inference.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
