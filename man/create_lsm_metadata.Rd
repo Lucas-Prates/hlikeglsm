@@ -11,7 +11,7 @@ create_lsm_metadata(
   link,
   similarity,
   n_initializations,
-  n_iterations,
+  max_iterations,
   z_norm_threshold,
   max_step_norm,
   model_return
@@ -31,7 +31,7 @@ the distribution of the latent variable z}
 
 \item{n_initializations}{Number of initializations}
 
-\item{n_iterations}{Number of iterations for beta and Z in each
+\item{max_iterations}{Number of iterations for beta and Z in each
 initialization}
 
 \item{max_step_norm}{Z step size in each iteration}

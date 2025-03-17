@@ -46,11 +46,19 @@ initialize_lsm = function(
   )
   intercept = update_beta_info$intercept
   beta = update_beta_info$beta
+  logdensity_z = compute_logdensity_z(
+    z,
+    z_distribution,
+    gamma
+  )
+  loglike = update_beta_info$loglike
+  hlikelihood = loglike + logdensity_z
   initialization_data = list(
     z = z,
     gamma = gamma,
     intercept = intercept,
-    beta = beta
+    beta = beta,
+    hlikelihood = hlikelihood
   )
   return(initialization_data)
 }

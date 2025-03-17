@@ -11,7 +11,7 @@ fit_lsm(
   link = "logit",
   similarity = "inner_product",
   n_initializations = 3,
-  n_iterations = 30,
+  max_iterations = 30,
   z_norm_threshold = NULL,
   max_step_norm = 0.5,
   model_return = "best"
@@ -31,7 +31,7 @@ the distribution of the latent variable z}
 
 \item{n_initializations}{Number of initializations}
 
-\item{n_iterations}{Number of iterations for beta and Z in each
+\item{max_iterations}{Number of iterations for beta and Z in each
 initialization}
 
 \item{max_step_norm}{Z step size in each iteration}

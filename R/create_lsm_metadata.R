@@ -7,8 +7,9 @@
 #' @param link String containing the name of the Link function
 #' @param similarity String containing the name of the similarity function
 #' @param n_initializations Number of initializations
-#' @param n_iterations Number of iterations for beta and Z in each
+#' @param max_iterations Number of iterations for beta and Z in each
 #' initialization
+#' @param tolerance tolerance for an early stop of the optimization algorithm
 #' @param Z_norm_threshold Truncation threshold applied to Z.
 #' @param max_step_norm Z step size in each iteration
 #' @param model_return If 'best', returns only the model with highest
@@ -22,7 +23,8 @@ create_lsm_metadata = function(
   link,
   similarity,
   n_initializations,
-  n_iterations,
+  max_iterations,
+  tolerance,
   z_norm_threshold,
   max_step_norm,
   model_return
@@ -33,7 +35,8 @@ create_lsm_metadata = function(
     z_distribution = z_distribution,
     link = link,
     similarity = similarity,
-    n_iterations = n_iterations,
+    max_iterations = max_iterations,
+    tolerance = tolerance,
     n_initializations = n_initializations,
     z_norm_threshold = z_norm_threshold,
     max_step_norm = max_step_norm,

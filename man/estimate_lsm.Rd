@@ -5,7 +5,7 @@
 \title{Estimate LSM parameters}
 \usage{
 estimate_lsm(
-  n_iterations,
+  max_iterations,
   n_samples,
   x,
   y,
@@ -24,7 +24,7 @@ estimate_lsm(
 )
 }
 \arguments{
-\item{n_iterations}{Number of iterations}
+\item{max_iterations}{Number of iterations}
 
 \item{n_samples}{Number of nodes}
 

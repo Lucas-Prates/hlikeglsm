@@ -7,14 +7,16 @@
 #' @param link String containing the name of the Link function
 #' @param similarity String containing the name of the similarity function
 #' @param n_initializations Number of initializations
-#' @param n_iterations Number of iterations for beta and Z in each
+#' @param max_iterations Maximum number of iterations for beta and Z in each
 #' initialization
+#' @param tolerance tolerance for an early stop of the optimization algorithm
 #' @param Z_norm_threshold Truncation threshold applied to Z. If NULL, then the
 #' applied threshold is set to the following equation:
 #' (sqrt(plogis(0.999)) * (0.5 + (samplesize / 100)))
 #' @param max_step_norm Z step size in each iteration
 #' @param model_return If 'best', returns only the model with highest
 #' likelihood. If 'all', returns models from all initializations
+#' @param verbose If true, prints the estimation progress
 #'
 #' @return A LSM object containing the fitted model information
 #' @export
@@ -27,10 +29,12 @@ fit_lsm = function(
   link = "logit",
   similarity = "inner_product",
   n_initializations = 3,
-  n_iterations = 30,
+  max_iterations = 30,
+  tolerance = 1e-4,
   z_norm_threshold = NULL,
   max_step_norm = 0.5,
-  model_return = "best"
+  model_return = "best",
+  verbose = TRUE
 ) {
   n_samples = nrow(y)
   if (is.null(z_norm_threshold)) {
@@ -64,10 +68,12 @@ fit_lsm = function(
     initial_gamma = initialization_data$gamma
     initial_beta = initialization_data$beta
     initial_intercept = initialization_data$intercept
+    initial_hlikelihood = initialization_data$hlikelihood
 
     ### Estimation step
     lsm_object_iteration = estimate_lsm(
-      n_iterations = n_iterations,
+      max_iterations = max_iterations,
+      tolerance = tolerance,
       n_samples = n_samples,
       x = regression_data$x_regression_matrix,
       y = regression_data$y_regression_vector,
@@ -76,13 +82,15 @@ fit_lsm = function(
       initial_gamma = initial_gamma,
       initial_beta = initial_beta,
       initial_intercept = initial_intercept,
+      initial_hlikelihood = initial_hlikelihood,
       z_distribution = z_distribution,
       link = link,
       similarity = similarity,
       z_norm_threshold = z_norm_threshold,
       max_step_norm = max_step_norm,
       n_initializations = n_initializations,
-      current_initialization = i
+      current_initialization = i,
+      verbose = verbose
     )
 
     eta_predictions_info = compute_eta_predictions(
@@ -119,7 +127,8 @@ fit_lsm = function(
       link = link,
       similarity = similarity,
       n_initializations = n_initializations,
-      n_iterations = n_iterations,
+      max_iterations = max_iterations,
+      tolerance = tolerance,
       z_norm_threshold = z_norm_threshold,
       max_step_norm = max_step_norm,
       model_return = model_return
@@ -134,6 +143,8 @@ fit_lsm = function(
     }
     convergence_best_hlikelihood[i] = best_hlikelihood
   }
+  cat("\r", rep(" ", 80)) # flush line
+  cat("\rLSM fitting finished!")
   if (model_return == "best") {
     lsm_object = lsm_objects_list[[best_model_index]]
     lsm_object$convergence_best_hlikelihood = convergence_best_hlikelihood
