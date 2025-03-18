@@ -6,9 +6,7 @@
 #' the distribution of the latent variable z
 #' @param link String containing the name of the Link function
 #' @param similarity String containing the name of the similarity function
-#' @param n_initializations Number of initializations when random
-#' initializations are considered. If 'initial_z' is not NULL, only one
-#' initialization (the one given by the user) is considered
+#' @param n_initializations Number of initializations
 #' @param initial_z An n x d matrix containing initial values of the latent
 #' variable z. The default is NULL, which then uses random initialization
 #' for the models
@@ -45,11 +43,6 @@ fit_lsm = function(
   n_samples = nrow(y)
   if (is.null(z_norm_threshold)) {
     z_norm_threshold = sqrt(qlogis(0.999)) * (0.5 + (n_samples / 100))
-  }
-
-  # when z is initialized, there is no reason to do several initializations
-  if (!is.null(initial_z)) {
-    n_initializations = 1
   }
 
   dim_latent = z_distribution$dim_latent

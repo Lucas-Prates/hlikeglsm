@@ -32,9 +32,7 @@ the distribution of the latent variable z}
 
 \item{similarity}{String containing the name of the similarity function}
 
-\item{n_initializations}{Number of initializations when random
-initializations are considered. If 'initial_z' is not NULL, only one
-initialization (the one given by the user) is considered}
+\item{n_initializations}{Number of initializations}
 
 \item{initial_z}{An n x d matrix containing initial values of the latent
 variable z. The default is NULL, which then uses random initialization
