@@ -1,5 +1,8 @@
 #' Initialize LSM parameters
 #'
+#' @param initial_z An n x d matrix containing initial values of the latent
+#' variable z. The default is NULL, which then uses random initialization
+#' for the models
 #' @param regression_data List containing the x and y regression matrix/vector
 #' @param n_samples Number of nodes
 #' @param dim_latent Dimension of the latent space
@@ -11,6 +14,7 @@
 #' @return Returns a list with initialized values of z, gamma, beta and the
 #' intercept
 initialize_lsm = function(
+  initial_z,
   regression_data,
   n_samples,
   dim_latent,
@@ -20,16 +24,22 @@ initialize_lsm = function(
 ) {
   if (z_distribution$name == "spherical_normal") {
     # TODO: allow gamma parameters to be taken as input
-    gamma = list()
-    gamma$sd = rgamma(1, 1)
-    z = matrix(
-      rnorm(
-        n_samples * dim_latent,
-        0,
-        gamma$sd
-      ),
-      nrow = n_samples
-    )
+    if (is.null(initial_z)) {
+      gamma = list()
+      gamma$sd = rgamma(1, 1)
+      z = matrix(
+        rnorm(
+          n_samples * dim_latent,
+          0,
+          gamma$sd
+        ),
+        nrow = n_samples
+      )
+    } else {
+      z = initial_z
+      gamma = list()
+      gamma$sd = sd(z)
+    }
   }
   z_regression_vector = build_z_regression_vector(
     n_samples,

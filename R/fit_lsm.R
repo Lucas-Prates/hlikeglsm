@@ -6,7 +6,12 @@
 #' the distribution of the latent variable z
 #' @param link String containing the name of the Link function
 #' @param similarity String containing the name of the similarity function
-#' @param n_initializations Number of initializations
+#' @param n_initializations Number of initializations when random
+#' initializations are considered. If 'initial_z' is not NULL, only one
+#' initialization (the one given by the user) is considered
+#' @param initial_z An n x d matrix containing initial values of the latent
+#' variable z. The default is NULL, which then uses random initialization
+#' for the models
 #' @param max_iterations Maximum number of iterations for beta and Z in each
 #' initialization
 #' @param tolerance tolerance for an early stop of the optimization algorithm
@@ -29,6 +34,7 @@ fit_lsm = function(
   link = "logit",
   similarity = "inner_product",
   n_initializations = 3,
+  initial_z = NULL,
   max_iterations = 30,
   tolerance = 1e-4,
   z_norm_threshold = NULL,
@@ -40,6 +46,12 @@ fit_lsm = function(
   if (is.null(z_norm_threshold)) {
     z_norm_threshold = sqrt(qlogis(0.999)) * (0.5 + (n_samples / 100))
   }
+
+  # when z is initialized, there is no reason to do several initializations
+  if (!is.null(initial_z)) {
+    n_initializations = 1
+  }
+
   dim_latent = z_distribution$dim_latent
   regression_data = build_regression_data(
     n_samples,
@@ -56,6 +68,7 @@ fit_lsm = function(
   for (i in 1:n_initializations) {
     ### Initialization
     initialization_data = initialize_lsm(
+      initial_z,
       regression_data,
       n_samples,
       dim_latent,

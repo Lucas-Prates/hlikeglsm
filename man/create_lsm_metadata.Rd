@@ -12,6 +12,7 @@ create_lsm_metadata(
   similarity,
   n_initializations,
   max_iterations,
+  tolerance,
   z_norm_threshold,
   max_step_norm,
   model_return
@@ -33,6 +34,8 @@ the distribution of the latent variable z}
 
 \item{max_iterations}{Number of iterations for beta and Z in each
 initialization}
+
+\item{tolerance}{tolerance for an early stop of the optimization algorithm}
 
 \item{max_step_norm}{Z step size in each iteration}
 

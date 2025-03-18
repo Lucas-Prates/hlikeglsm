@@ -6,6 +6,7 @@
 \usage{
 estimate_lsm(
   max_iterations,
+  tolerance,
   n_samples,
   x,
   y,
@@ -14,17 +15,21 @@ estimate_lsm(
   initial_gamma,
   initial_beta,
   initial_intercept,
+  initial_hlikelihood,
   z_distribution,
   link,
   similarity,
   z_norm_threshold,
   max_step_norm,
   n_initializations,
-  current_initialization
+  current_initialization,
+  verbose
 )
 }
 \arguments{
 \item{max_iterations}{Number of iterations}
+
+\item{tolerance}{Tolerance for an early stop for the optimization algorithm}
 
 \item{n_samples}{Number of nodes}
 
@@ -41,6 +46,8 @@ estimate_lsm(
 \item{initial_beta}{Initial value for beta}
 
 \item{initial_intercept}{Initial value for the intercept}
+
+\item{initial_hlikelihood}{Initial value for the h-likelihood}
 
 \item{z_distribution}{List specifying the name and relevant information about
 the distribution of the latent variable z}

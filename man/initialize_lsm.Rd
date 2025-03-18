@@ -5,6 +5,7 @@
 \title{Initialize LSM parameters}
 \usage{
 initialize_lsm(
+  initial_z,
   regression_data,
   n_samples,
   dim_latent,
@@ -14,6 +15,10 @@ initialize_lsm(
 )
 }
 \arguments{
+\item{initial_z}{An n x d matrix containing initial values of the latent
+variable z. The default is NULL, which then uses random initialization
+for the models}
+
 \item{regression_data}{List containing the x and y regression matrix/vector}
 
 \item{n_samples}{Number of nodes}

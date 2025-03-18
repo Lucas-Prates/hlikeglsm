@@ -11,10 +11,13 @@ fit_lsm(
   link = "logit",
   similarity = "inner_product",
   n_initializations = 3,
+  initial_z = NULL,
   max_iterations = 30,
+  tolerance = 1e-04,
   z_norm_threshold = NULL,
   max_step_norm = 0.5,
-  model_return = "best"
+  model_return = "best",
+  verbose = TRUE
 )
 }
 \arguments{
@@ -29,15 +32,25 @@ the distribution of the latent variable z}
 
 \item{similarity}{String containing the name of the similarity function}
 
-\item{n_initializations}{Number of initializations}
+\item{n_initializations}{Number of initializations when random
+initializations are considered. If 'initial_z' is not NULL, only one
+initialization (the one given by the user) is considered}
 
-\item{max_iterations}{Number of iterations for beta and Z in each
+\item{initial_z}{An n x d matrix containing initial values of the latent
+variable z. The default is NULL, which then uses random initialization
+for the models}
+
+\item{max_iterations}{Maximum number of iterations for beta and Z in each
 initialization}
+
+\item{tolerance}{tolerance for an early stop of the optimization algorithm}
 
 \item{max_step_norm}{Z step size in each iteration}
 
 \item{model_return}{If 'best', returns only the model with highest
 likelihood. If 'all', returns models from all initializations}
+
+\item{verbose}{If true, prints the estimation progress}
 
 \item{Z_norm_threshold}{Truncation threshold applied to Z. If NULL, then the
 applied threshold is set to the following equation:

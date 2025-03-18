@@ -28,7 +28,7 @@ rlsm = function(
   link = "logit",
   similarity = "inner_product",
   x_sampler = create_x_sampler_rnorm(dim_beta = length(beta)),
-  z_sampler = create_z_sampler_spherical_normal(),
+  z_sampler = create_z_sampler_spherical_normal()
 ) {
 
   # wrappers setup
