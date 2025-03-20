@@ -176,15 +176,17 @@ estimate_lsm = function(
         (beta_norm_diff < tolerance) && (gamma_norm_diff < tolerance)
       )
     ) {
-      convergence_hlikelihood[(iteration_number + 1):max_iterations] =
-        convergence_hlikelihood[iteration_number]
-      convergence_gamma[(iteration_number + 1):max_iterations] =
-        convergence_gamma[iteration_number]
-      convergence_intercept[(iteration_number + 1):max_iterations] =
-        convergence_intercept[iteration_number]
-      for (i in 1:dim_beta) {
-        convergence_beta[(iteration_number + 1):max_iterations, i] =
-          convergence_beta[iteration_number, i]
+      if (iteration_number != max_iterations){
+        convergence_hlikelihood[(iteration_number + 1):max_iterations] =
+          convergence_hlikelihood[iteration_number]
+        convergence_gamma[(iteration_number + 1):max_iterations] =
+          convergence_gamma[iteration_number]
+        convergence_intercept[(iteration_number + 1):max_iterations] =
+          convergence_intercept[iteration_number]
+        for (i in 1:dim_beta) {
+          convergence_beta[(iteration_number + 1):max_iterations, i] =
+            convergence_beta[iteration_number, i]
+        }
       }
       break
     }
