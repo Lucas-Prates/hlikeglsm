@@ -211,13 +211,15 @@ estimate_lsm = function(
   convergence_ratio = convergence_ratio / iteration_number
   update_ratio = update_ratio / iteration_number
 
+  # TODO: remove loglike
+  # TODO: remove convergence vectors (except for the hlikelihood)
   lsm_info = list(
     intercept = intercept,
     beta = beta,
     z = z,
     gamma = gamma,
-    loglike = loglike,
-    hlikelihood = hlikelihood,
+    loglike = as.numeric(loglike),
+    hlikelihood = as.numeric(hlikelihood),
     glm_object = glm_object,
     convergence_ratio = convergence_ratio,
     update_ratio = update_ratio,

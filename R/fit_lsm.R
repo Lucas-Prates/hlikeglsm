@@ -99,6 +99,9 @@ fit_lsm = function(
       verbose = verbose
     )
 
+    # TODO: remove eta and predictions from here, insert it
+    # inside the compute_beta_var function. They are not
+    # necessary in the final output
     eta_predictions_info = compute_eta_predictions(
       n_samples,
       x,
@@ -143,10 +146,11 @@ fit_lsm = function(
     class(lsm_object_iteration) = "lsm"
     ###
     lsm_objects_list[[i]] = lsm_object_iteration
-    if (best_hlikelihood < lsm_object_iteration$loglike) {
+    if (best_hlikelihood < lsm_object_iteration$hlikelihood) {
       best_hlikelihood = lsm_object_iteration$hlikelihood
       best_model_index = i
     }
+    # TODO: possibly remove this convergence best hlikelihood
     convergence_best_hlikelihood[i] = best_hlikelihood
   }
   cat("\r", rep(" ", 80)) # flush line

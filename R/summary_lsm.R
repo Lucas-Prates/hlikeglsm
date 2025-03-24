@@ -120,6 +120,7 @@ summary.lsm = function(
   cat("  Z_distribution:", lsm_obj$metadata$z_distribution$name, "\n")
   cat("  link:", lsm_obj$metadata$link, "\n")
   cat("  similarity:", lsm_obj$metadata$similarity, "\n")
+  cat("  hlikelihood value:", round(lsm_obj$hlikelihood, digits), "\n")
   ###
 
   ### print beta info
