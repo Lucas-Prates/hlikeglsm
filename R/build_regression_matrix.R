@@ -26,7 +26,6 @@ build_regression_data = function(n_samples, x, y) {
   # used to make it easy to insert elements in node_indices_matrix
   node_insertion_col = numeric(n_samples)
 
-
   row_number = 0
   for (i in 1:(n_samples - 1)) {
     for (j in (i + 1):(n_samples)) {

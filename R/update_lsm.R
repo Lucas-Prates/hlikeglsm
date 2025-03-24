@@ -7,6 +7,7 @@
 #' @param z_node_start z value for the node
 #' @param z_distribution List containing the information about the distribution
 #' of z
+#' @param z_norm_threshold Threshold for the norm of latent variables z
 #' @param gamma Parameter of the distribution of z
 #' @param link Link function
 #' @param similarity Similarity function
@@ -22,26 +23,28 @@ update_z_lsm = function(
   beta,
   intercept,
   z_distribution,
+  z_norm_threshold,
   link,
   similarity
 ) {
   update_info = list()
   n_samples = length(y_node)
-  #glm_model = suppressWarnings(stats::glm(
-  #  y_node ~ 0 + offset(x_offset) + z_without_node,
-  #  family = stats::binomial(link = link),
-  #  start = z_node_start
-  #))
+  z_node_start = z[node, ]
+  dim_beta = length(beta)
+  dim_latent = length(z_node_start)
+  if (dim_beta > 1) {
+    x_offset = x_node %*% beta + intercept
+  } else {
+    x_offset = x_node * beta + intercept
+  }
   if (similarity == "inner_product") {
     # does not have intercept by default
     z_without_node = z[-node, ]
-    z_node_start = z[node, ]
-    dim_beta = length(beta)
-    if (dim_beta > 1) {
-      x_offset = x_node %*% beta + intercept
-    } else {
-      x_offset = x_node * beta + intercept
-    }
+    #glm_model = suppressWarnings(stats::glm(
+    #  y_node ~ 0 + offset(x_offset) + z_without_node,
+    #  family = stats::binomial(link = link),
+    #  start = z_node_start
+    #))
     glm_model = suppressWarnings(
       fastglm::fastglm(
         y = y_node, offset =  offset(x_offset), x =  z_without_node,
@@ -53,7 +56,68 @@ update_z_lsm = function(
     update_info$loglike = logLik(glm_model)
     z_node = glm_model$coefficients
   } else if (similarity == "euclidian_norm") {
-    print("TODO: implement this!")
+    link_function = create_link_function(link)
+    similarity_function = create_similarity_function(similarity)
+    z_loglike = function(z_arg) {
+      loglike = 0
+      alpha_z = numeric(n_samples)
+      index = 1
+      for (i in (1:n_samples)[-node]) {
+        alpha_z = similarity_function(z_arg, z[i, ])
+        p = link_function(x_offset[index] + alpha_z)
+        loglike = loglike + log(1 - p) + (y_node[index] * log(p / (1 - p)))
+        index = index + 1
+      }
+      #print(paste0("loglike = ", loglike))
+      return(loglike)
+    }
+    z_loglike_grad = function(z_arg) {
+      grad = numeric(dim_latent)
+      index = 1
+      for (i in (1:n_samples)[-node]) {
+        alpha_z = similarity_function(z_arg, z[i, ])
+        p = link_function(x_offset[index] + alpha_z)
+        grad = grad - ((y_node[index] - p) * (z_arg - z[i, ]))
+        index = index + 1
+      }
+      grad = 2 * grad
+      return(grad)
+    }
+
+    if (z_distribution$name == "spherical_normal") {
+      z_log_density = function(z_arg) {
+        log_density_value = - (1 / 2 * (gamma$sd ^ 2)) * norm(z_arg, "2")
+        #print(paste0("log_density = ", log_density_value))
+        return(log_density_value)
+      }
+      z_log_density_grad = function(z_arg){
+        grad = - (1 / (gamma$sd ^ 2)) * z_arg
+        return(grad)
+      }
+    }
+
+    neg_z_hlike = function(z_arg) {
+      hlike_value = - (z_loglike(z_arg) + z_log_density(z_arg))
+      return(hlike_value)
+    }
+    neg_z_hlike_grad = function(z_arg) {
+      grad = - (z_loglike_grad(z_arg) + z_log_density_grad(z_arg))
+      return(grad)
+    }
+
+    # TODO: use upper and lower bounds for z!
+    optim_result = optim(
+      par = z_node_start,
+      fn = neg_z_hlike,
+      gr = neg_z_hlike_grad,
+      method = "L-BFGS-B",
+      lower = rep(-z_norm_threshold, dim_latent),
+      upper = rep(z_norm_threshold, dim_latent)
+    )
+    z_node = optim_result$par
+    update_info$converged = optim_result$convergence
+    update_info$loglike = optim_result$value
+
   } else {
     stop(
       "We currently only support model fitting for the 'inner_product'
@@ -98,13 +162,6 @@ update_beta_lsm = function(
   ))
   glm_model$model = NULL
   glm_model$y = NULL
-  #if((!is.null(initial_beta))&&(!is.null(beta))){
-  #  glm_model = suppressWarnings(fastglm::fastglm(
-  #    y = Y, x = X, offset = offset(Z_regression_vector),
-  #    family = stats::binomial(link = link),
-  #    start = c(initial_intercept, initial_beta)
-  #  ))
-  #}
   #glm_model = suppressWarnings(fastglm::fastglm(
   #  y = Y, x = X, offset = offset(Z_regression_vector),
   #  family = stats::binomial(link = link),
@@ -132,7 +189,9 @@ update_gamma_lsm = function(
 ) {
   if (z_distribution$name == "spherical_normal") {
     gamma = list()
-    gamma$sd = sd(z)
+    # TODO: check this tolerance
+    epsilon = 1e-3
+    gamma$sd = max(sd(z), epsilon)
   }
   updated_gamma_info = list(gamma = gamma)
   return(updated_gamma_info)

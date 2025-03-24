@@ -2,7 +2,7 @@ library(hlikelsm)
 library(igraph)
 
 sigma = 1.6
-n_samples = 300
+n_samples = 60
 intercept = - 3 * (log(n_samples) - log(log(n_samples)))
 beta = c(-1.2, 0.4, 4.0, 0, -0.49, 1.1, 0.3, -0.2, 0)
 dim_latent = 2

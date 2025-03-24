@@ -10,11 +10,11 @@ create_similarity_function = function(similarity) {
     inner_product = {
       similarity_function = function(zi, zj) {return(zi %*% zj)}
     },
-    norm = {
-      similarity_function = function(zi, zj) {return(- norm(zi - zj, "2"))}
+    euclidian_norm = {
+      similarity_function = function(zi, zj) {return(- norm(zi - zj, "2") ^ 2)}
     },
     stop("Invalid similarity function! Available functions are
-         ('inner_product', 'norm') ")
+         ('inner_product', 'euclidian_norm') ")
   )
   return(similarity_function)
 }

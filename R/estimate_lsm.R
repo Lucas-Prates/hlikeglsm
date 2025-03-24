@@ -89,6 +89,7 @@ estimate_lsm = function(
         beta = beta,
         intercept = intercept,
         z_distribution = z_distribution,
+        z_norm_threshold,
         link = link,
         similarity = similarity
       )
@@ -98,29 +99,33 @@ estimate_lsm = function(
       ### To avoid z going to inf because a node has no links
       ### we impose some restrictions
       new_z_node = updated_z_info$z_node
-      norm_diff = norm(z[node, ] - new_z_node, "2")
-      convergence_z_norm_diff[loop_number] = norm_diff
-      delta_z = min(max_step_norm, norm_diff) * (
-        (new_z_node - z[node, ]) / norm_diff
-      )
-      proposed_z_node = z[node, ] + delta_z
+      if (similarity == "euclidian_norm") {
+        z[node, ] = new_z_node
+      }
+      if (similarity == "inner_product") {
+        norm_diff = norm(z[node, ] - new_z_node, "2")
+        convergence_z_norm_diff[loop_number] = norm_diff
+        delta_z = min(max_step_norm, norm_diff) * (
+          (new_z_node - z[node, ]) / norm_diff
+        )
+        proposed_z_node = z[node, ] + delta_z
 
-      z_loglike = updated_z_info$loglike
-      if (updated_z_info$converged) {
-        convergence_ratio[node] = convergence_ratio[node] + 1
-        if (!is.na(z_loglike) && (z_loglike != Inf)) {
-          if (!any(is.na(proposed_z_node))) {
-            if (norm(proposed_z_node, "2") < z_norm_threshold) {
-              convergence_update[loop_number] = TRUE
-              update_ratio[node] = update_ratio[node] + 1
-              z[node, ] = proposed_z_node
+        z_loglike = updated_z_info$loglike
+        if (updated_z_info$converged) {
+          convergence_ratio[node] = convergence_ratio[node] + 1
+          if (!is.na(z_loglike) && (z_loglike != Inf)) {
+            if (!any(is.na(proposed_z_node))) {
+              if (norm(proposed_z_node, "2") < z_norm_threshold) {
+                convergence_update[loop_number] = TRUE
+                update_ratio[node] = update_ratio[node] + 1
+                z[node, ] = proposed_z_node
+              }
             }
           }
         }
       }
       ###
       loop_number = loop_number + 1
-
     }
     ###
 
@@ -169,8 +174,8 @@ estimate_lsm = function(
       gamma_norm_diff = norm(gamma$sd - last_gamma$sd, "2") /
         norm(last_gamma$sd, "2")
     }
-    hlike_norm_diff = norm(hlikelihood - last_hlikelihood, "2") /
-      norm(hlikelihood, "2")
+    hlike_norm_diff = abs(hlikelihood - last_hlikelihood) /
+      abs(hlikelihood)
     if (
       (hlike_norm_diff < tolerance) || (
         (beta_norm_diff < tolerance) && (gamma_norm_diff < tolerance)
