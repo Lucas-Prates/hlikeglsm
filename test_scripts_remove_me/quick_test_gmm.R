@@ -58,4 +58,3 @@ convergence_plot(lsm_result, parameter = "z")
 convergence_plot(lsm_result, parameter = "beta")
 convergence_plot(lsm_result, parameter = "intercept")
 convergence_plot(lsm_result, parameter = "gamma")
-

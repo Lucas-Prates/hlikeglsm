@@ -50,10 +50,10 @@ initialize_lsm = function(
       )
       z_info = z_sampler(n_samples = n_samples)
       z = z_info$z
-      gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = F)
+      gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = FALSE)
     } else {
       z = initial_z
-      gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = F)
+      gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = FALSE)
     }
   }
   z_regression_vector = build_z_regression_vector(

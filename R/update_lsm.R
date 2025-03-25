@@ -92,7 +92,7 @@ update_z_lsm = function(
         #print(paste0("log_density = ", log_density_value))
         return(log_density_value)
       }
-      z_log_density_grad = function(z_arg){
+      z_log_density_grad = function(z_arg) {
         grad = - (1 / (gamma$sd ^ 2)) * z_arg
         return(grad)
       }
@@ -196,7 +196,7 @@ update_gamma_lsm = function(
     gamma$sd = max(sd(z), epsilon)
   }
   if (z_distribution$name == "gmm") {
-    gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = F)
+    gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = FALSE)
   }
   updated_gamma_info = list(gamma = gamma)
   return(updated_gamma_info)

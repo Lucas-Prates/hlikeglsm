@@ -12,7 +12,6 @@ compute_logdensity_z = function(
   z_distribution,
   gamma
 ) {
-  dim_latent = z_distribution$dim_latent
   n_samples = ncol(z)
   if (z_distribution$name == "spherical_normal") {
     density_z = dnorm(z, 0, gamma$sd)

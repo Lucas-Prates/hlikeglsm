@@ -134,7 +134,6 @@ estimate_lsm = function(
       z_distribution,
       z
     )
-    last_gamma = gamma
     gamma = updated_gamma_info$gamma
     logdensity_z = compute_logdensity_z(z, z_distribution, gamma)
     ###
@@ -171,7 +170,7 @@ estimate_lsm = function(
     hlike_norm_diff = abs(hlikelihood - last_hlikelihood) /
       abs(hlikelihood)
     if ((hlike_norm_diff < tolerance) || (beta_norm_diff < tolerance)) {
-      if (iteration_number != max_iterations){
+      if (iteration_number != max_iterations) {
         convergence_hlikelihood[(iteration_number + 1):max_iterations] =
           convergence_hlikelihood[iteration_number]
         convergence_intercept[(iteration_number + 1):max_iterations] =
