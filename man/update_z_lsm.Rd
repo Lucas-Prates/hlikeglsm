@@ -13,6 +13,7 @@ update_z_lsm(
   beta,
   intercept,
   z_distribution,
+  z_norm_threshold,
   link,
   similarity
 )
@@ -26,6 +27,8 @@ update_z_lsm(
 
 \item{z_distribution}{List containing the information about the distribution
 of z}
+
+\item{z_norm_threshold}{Threshold for the norm of latent variables z}
 
 \item{link}{Link function}
 

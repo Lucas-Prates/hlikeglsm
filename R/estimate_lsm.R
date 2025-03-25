@@ -55,7 +55,6 @@ estimate_lsm = function(
   )
   convergence_intercept = numeric(max_iterations)
   # TODO: remove or enhance this convergence gamma
-  convergence_gamma = numeric(max_iterations)
   convergence_loglike = numeric(max_iterations)
   convergence_hlikelihood = numeric(max_iterations)
   convergence_z_loglike = numeric(n_samples * max_iterations)
@@ -138,7 +137,6 @@ estimate_lsm = function(
     last_gamma = gamma
     gamma = updated_gamma_info$gamma
     logdensity_z = compute_logdensity_z(z, z_distribution, gamma)
-    convergence_gamma[iteration_number] = gamma$sd
     ###
 
     ### estimate beta
@@ -170,22 +168,12 @@ estimate_lsm = function(
 
     ### Check early stop conditions
     beta_norm_diff = norm(beta - last_beta, "2") / norm(beta, "2")
-    if (z_distribution$name == "spherical_normal") {
-      gamma_norm_diff = norm(gamma$sd - last_gamma$sd, "2") /
-        norm(last_gamma$sd, "2")
-    }
     hlike_norm_diff = abs(hlikelihood - last_hlikelihood) /
       abs(hlikelihood)
-    if (
-      (hlike_norm_diff < tolerance) || (
-        (beta_norm_diff < tolerance) && (gamma_norm_diff < tolerance)
-      )
-    ) {
+    if ((hlike_norm_diff < tolerance) || (beta_norm_diff < tolerance)) {
       if (iteration_number != max_iterations){
         convergence_hlikelihood[(iteration_number + 1):max_iterations] =
           convergence_hlikelihood[iteration_number]
-        convergence_gamma[(iteration_number + 1):max_iterations] =
-          convergence_gamma[iteration_number]
         convergence_intercept[(iteration_number + 1):max_iterations] =
           convergence_intercept[iteration_number]
         for (i in 1:dim_beta) {
@@ -228,7 +216,6 @@ estimate_lsm = function(
     glm_object = glm_object,
     convergence_ratio = convergence_ratio,
     update_ratio = update_ratio,
-    convergence_gamma = convergence_gamma,
     convergence_beta = convergence_beta,
     convergence_intercept = convergence_intercept,
     convergence_loglike = convergence_loglike,

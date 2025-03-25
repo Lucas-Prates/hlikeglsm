@@ -12,6 +12,8 @@
 #' @param link Link function
 #' @param similarity Similarity function
 #'
+#' @import mclust
+#'
 #' @return Information on the update step for Z: if the optimization
 #' procedure converged, the log-likelihood and the value of the Z
 update_z_lsm = function(
@@ -187,11 +189,14 @@ update_gamma_lsm = function(
   z_distribution,
   z
 ) {
+  gamma = list()
   if (z_distribution$name == "spherical_normal") {
-    gamma = list()
     # TODO: check this tolerance
     epsilon = 1e-3
     gamma$sd = max(sd(z), epsilon)
+  }
+  if (z_distribution$name == "gmm") {
+    gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = F)
   }
   updated_gamma_info = list(gamma = gamma)
   return(updated_gamma_info)

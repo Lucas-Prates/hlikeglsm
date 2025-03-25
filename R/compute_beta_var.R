@@ -111,6 +111,9 @@ compute_dependence_term = function(
   if (z_distribution$name == "spherical_normal") {
     i_zz_z_distribution_term = diag(1 / (gamma$sd ^ 2), nrow = dim_latent)
   }
+  if (z_distribution$name == "gmm") {
+    i_zz_z_distribution_term = diag(0, nrow = dim_latent)
+  }
   for (i in 1:n_samples) {
     ### Compute the i_bz fisher information term
     i_bz = matrix(0, nrow = dim_beta + 1, ncol = dim_latent)

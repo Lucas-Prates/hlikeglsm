@@ -41,6 +41,21 @@ initialize_lsm = function(
       gamma$sd = sd(z)
     }
   }
+  if (z_distribution$name == "gmm") {
+    # TODO: allow gamma parameters to be taken as input
+    if (is.null(initial_z)) {
+      z_sampler = create_z_sampler_gmm(
+        dim_latent = z_distribution$dim_latent,
+        n_communities = z_distribution$n_groups
+      )
+      z_info = z_sampler(n_samples = n_samples)
+      z = z_info$z
+      gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = F)
+    } else {
+      z = initial_z
+      gamma = mclust::Mclust(z, G = z_distribution$n_groups, verbose = F)
+    }
+  }
   z_regression_vector = build_z_regression_vector(
     n_samples,
     similarity_function,
