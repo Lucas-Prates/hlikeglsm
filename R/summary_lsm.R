@@ -181,18 +181,18 @@ summary.lsm = function(
   cat(
     paste0(
       "+",
-      paste0(rep("-", 33), collapse = ""),
-      " Gamma  (Z) ",
-      paste(rep("-", 33), collapse = ""),
+      paste0(rep("-", 31), collapse = ""),
+      " Parameters (Z) ",
+      paste(rep("-", 31), collapse = ""),
       "+\n"
     )
   )
-  header = paste0(
-    fill_with_spaces("  Coefficient"),
-    fill_with_spaces("Estimated value"),
-    "\n"
-  )
   if (lsm_obj$metadata$z_distribution$name == "spherical_normal") {
+    header = paste0(
+      fill_with_spaces("  Coefficient"),
+      fill_with_spaces("Estimated value"),
+      "\n"
+    )
     row = paste0(
       fill_with_spaces("  Sigma"),
       fill_with_spaces(
@@ -204,6 +204,45 @@ summary.lsm = function(
     cat("\n")
     cat(row)
   }
+  if (lsm_obj$metadata$z_distribution$name == "gmm") {
+    n_groups = lsm_obj$gamma$G
+    dim_latent = lsm_obj$gamma$d
+    cat("  Number of groups:", n_groups, "\n")
+    group_prob = format(
+      round(lsm_obj$gamma$parameters$pro, digits),
+      nsmall = digits
+    )
+    cat("  Group probabilities:", group_prob, "\n")
+    cat("  ---Parameters--- \n")
+    for (group in 1:n_groups) {
+      cat(
+        "  Group",
+        group,
+        "mean: ",
+        format(
+          round(lsm_obj$gamma$parameters$mean[, group], digits),
+          nsmall = digits
+        ),
+        "\n"
+      )
+      cat(
+        "  Group",
+        group,
+        "var: \n"
+      )
+      for (d in 1:dim_latent) {
+        cat("  ",
+          format(
+            round(lsm_obj$gamma$parameters$variance$sigma[d, , group], digits),
+            nsmall = digits
+          ),
+          "\n"
+        )
+      }
+    }
+    cat("\n")
+  }
+
   cat(
     paste0(
       "+",
