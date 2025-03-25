@@ -30,12 +30,14 @@ plot.lsm_data = function(
           ylab = "Z2",
           main = "Latent Space"
         )
+      } else {
+        cat("Plot of the latent variables is only available when d=2.")
       }
     }
   }
 
   if (lsm$metadata$z_parameters$distribution_name == "gmm") {
-    vertex_colors = color_vector[lsm$communities]
+    vertex_colors = color_vector[lsm$metadata$z_parameters$communities]
     # plots latent variables if d is 2 or 3
     if (dim_latent %in% c(2, 3)) {
       user_mfrow = par()$mfrow
@@ -47,6 +49,8 @@ plot.lsm_data = function(
           ylab = "Z2",
           main = "Latent Space"
         )
+      } else {
+        cat("Plot of the latent variables is only available when d=2.")
       }
     }
   }
@@ -55,6 +59,7 @@ plot.lsm_data = function(
     lsm$graph,
     vertex.color = vertex_colors,
     vertex.size = 5,
+    vertex.label = "",
     layout = lsm$z,
     main = "Observed Graph"
   )
