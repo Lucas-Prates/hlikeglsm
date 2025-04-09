@@ -15,7 +15,7 @@ create_lsm_metadata(
   tolerance,
   z_norm_threshold,
   max_step_norm,
-  model_return
+  var_type
 )
 }
 \arguments{
@@ -38,9 +38,6 @@ initialization}
 \item{tolerance}{tolerance for an early stop of the optimization algorithm}
 
 \item{max_step_norm}{Z step size in each iteration}
-
-\item{model_return}{If 'best', returns only the model with highest
-likelihood. If 'all', returns models from all initializations}
 
 \item{Z_norm_threshold}{Truncation threshold applied to Z.}
 }

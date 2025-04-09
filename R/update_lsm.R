@@ -20,7 +20,8 @@ update_z_lsm = function(
   node,
   x_node,
   y_node,
-  z,
+  z_without_node,
+  z_node_start,
   gamma,
   beta,
   intercept,
@@ -31,7 +32,6 @@ update_z_lsm = function(
 ) {
   update_info = list()
   n_samples = length(y_node)
-  z_node_start = z[node, ]
   dim_beta = length(beta)
   dim_latent = length(z_node_start)
   if (dim_beta > 1) {
@@ -41,7 +41,6 @@ update_z_lsm = function(
   }
   if (similarity == "inner_product") {
     # does not have intercept by default
-    z_without_node = z[-node, ]
     #glm_model = suppressWarnings(stats::glm(
     #  y_node ~ 0 + offset(x_offset) + z_without_node,
     #  family = stats::binomial(link = link),
@@ -60,61 +59,78 @@ update_z_lsm = function(
   } else if (similarity == "euclidian_norm") {
     link_function = create_link_function(link)
     similarity_function = create_similarity_function(similarity)
-    z_loglike = function(z_arg) {
-      loglike = 0
-      alpha_z = numeric(n_samples)
-      index = 1
-      for (i in (1:n_samples)[-node]) {
-        alpha_z = similarity_function(z_arg, z[i, ])
-        p = link_function(x_offset[index] + alpha_z)
-        loglike = loglike + log(1 - p) + (y_node[index] * log(p / (1 - p)))
-        index = index + 1
-      }
-      #print(paste0("loglike = ", loglike))
-      return(loglike)
-    }
-    z_loglike_grad = function(z_arg) {
-      grad = numeric(dim_latent)
-      index = 1
-      for (i in (1:n_samples)[-node]) {
-        alpha_z = similarity_function(z_arg, z[i, ])
-        p = link_function(x_offset[index] + alpha_z)
-        grad = grad - ((y_node[index] - p) * (z_arg - z[i, ]))
-        index = index + 1
-      }
-      grad = 2 * grad
-      return(grad)
-    }
 
-    if (z_distribution$name == "spherical_normal") {
-      z_log_density = function(z_arg) {
-        log_density_value = - (1 / 2 * (gamma$sd ^ 2)) * norm(z_arg, "2")
-        #print(paste0("log_density = ", log_density_value))
-        return(log_density_value)
-      }
-      z_log_density_grad = function(z_arg) {
-        grad = - (1 / (gamma$sd ^ 2)) * z_arg
-        return(grad)
-      }
+    # optim_result = optim(
+    #   par = z_node_start,
+    #   fn = hlike_z_node_fun,
+    #   #gr = hlike_z_node_grad,
+    #   method = "L-BFGS-B",
+    #   lower = rep(-z_norm_threshold, dim_latent),
+    #   upper = rep(z_norm_threshold, dim_latent),
+    #   control = list(fnscale = -1),
+    #   ### function arguments
+    #   x_offset = x_offset,
+    #   y_node = y_node,
+    #   z_without_node = z_without_node,
+    #   z_distribution = z_distribution,
+    #   gamma = gamma,
+    #   link_function = link_function,
+    #   similarity = similarity
+    # )
+    #z_node = optim_result$par
+    #update_info$converged = optim_result$convergence
+    #update_info$loglike = optim_result$value
+    z_node_start_norm = norm(z_node_start, "2")
+    if (z_node_start_norm > z_norm_threshold) {
+      z_node_start = 0.99 * (z_node_start / z_node_start_norm)
     }
-
-    neg_z_hlike = function(z_arg) {
-      hlike_value = - (z_loglike(z_arg) + z_log_density(z_arg))
-      return(hlike_value)
-    }
-    neg_z_hlike_grad = function(z_arg) {
-      grad = - (z_loglike_grad(z_arg) + z_log_density_grad(z_arg))
-      return(grad)
-    }
-
-    # TODO: use upper and lower bounds for z!
-    optim_result = optim(
-      par = z_node_start,
-      fn = neg_z_hlike,
-      gr = neg_z_hlike_grad,
-      method = "L-BFGS-B",
+    #optim_result = nloptr::nloptr(
+    #  x0 = z_node_start,
+    #  eval_f = hlike_z_node_fun,
+    #  eval_grad_f = hlike_z_node_grad,
+    #  hin = h_like_inequality,
+    #  lb = rep(-z_norm_threshold, dim_latent),
+    #  ub = rep(z_norm_threshold, dim_latent),
+    #  opts = list(
+    #    "algorithm" = "NLOPT_LD_LBFGS",
+    #    "maxeval" = 1000,
+    #    "xtol_rel" = 1.0e-7
+    #  ),
+    #  ### function arguments
+    #  x_offset = x_offset,
+    #  y_node = y_node,
+    #  z_without_node = z_without_node,
+    #  z_distribution = z_distribution,
+    #  gamma = gamma,
+    #  link_function = link_function,
+    #  similarity = similarity,
+    #  scale = -1
+    #)
+    #z_node = optim_result$solution
+    #update_info$converged = optim_result$status
+    #update_info$loglike = optim_result$objective
+    optim_result = nloptr::auglag(
+      x0 = z_node_start,
+      fn = hlike_z_node_fun,
+      gr = hlike_z_node_grad,
+      hin = h_like_inequality,
+      hinjac = h_like_inequality_grad,
       lower = rep(-z_norm_threshold, dim_latent),
-      upper = rep(z_norm_threshold, dim_latent)
+      upper = rep(z_norm_threshold, dim_latent),
+      localsolver = "LBFGS",
+      control = list(
+        "maxeval" = 1000,
+        "xtol_rel" = 1.0e-7
+      ),
+      ### function arguments
+      x_offset = x_offset,
+      y_node = y_node,
+      z_without_node = z_without_node,
+      z_distribution = z_distribution,
+      gamma = gamma,
+      link_function = link_function,
+      similarity = similarity,
+      scale = -1
     )
     z_node = optim_result$par
     update_info$converged = optim_result$convergence
@@ -125,11 +141,6 @@ update_z_lsm = function(
       "We currently only support model fitting for the 'inner_product'
       similarity!"
     )
-  }
-  if (z_distribution$name == "spherical_normal") {
-    sigma2 = gamma$sd ^ 2
-    weight = n_samples / (n_samples + (1 / sigma2))
-    z_node = weight * z_node
   }
   update_info$z_node = z_node
   return(update_info)

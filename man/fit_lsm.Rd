@@ -11,12 +11,12 @@ fit_lsm(
   link = "logit",
   similarity = "inner_product",
   n_initializations = 3,
-  initial_z = NULL,
+  z_initialization = "random",
   max_iterations = 30,
   tolerance = 1e-04,
   z_norm_threshold = NULL,
   max_step_norm = 0.5,
-  model_return = "best",
+  var_type = "optimistic",
   verbose = TRUE
 )
 }
@@ -34,9 +34,11 @@ the distribution of the latent variable z}
 
 \item{n_initializations}{Number of initializations}
 
-\item{initial_z}{An n x d matrix containing initial values of the latent
-variable z. The default is NULL, which then uses random initialization
-for the models}
+\item{z_initialization}{Either a string or an n x d matrix containing initial
+values of the latent variable z. The default is "random", which then uses
+random initialization for the models. Another possibility is to pass the
+string "spectral" which performs an spectral clustering on Z based on the
+adjacency matrix Y}
 
 \item{max_iterations}{Maximum number of iterations for beta and Z in each
 initialization}
@@ -45,14 +47,19 @@ initialization}
 
 \item{max_step_norm}{Z step size in each iteration}
 
-\item{model_return}{If 'best', returns only the model with highest
-likelihood. If 'all', returns models from all initializations}
+\item{var_type}{A string stating the type of variance-covariance matrix.
+There are two possibilities: ("optimistic", "asymp_exact"). The "optimistic"
+type is the default and returns a matrix that is computed in O(n_samples^2)
+but creates confidence intervals that are shorter than the true one for the
+given confidence level. The "asymp_exact" computes the asymptotically exact
+variance-covariance, but it takes O(n_samples^3) and might be unfeasible
+for larger datasets.}
 
 \item{verbose}{If true, prints the estimation progress}
 
 \item{Z_norm_threshold}{Truncation threshold applied to Z. If NULL, then the
 applied threshold is set to the following equation:
-(sqrt(plogis(0.999)) * (0.5 + (samplesize / 100)))}
+(sqrt(plogis(0.999)) * (0.5 + (n_samples / 100)))}
 }
 \value{
 A LSM object containing the fitted model information

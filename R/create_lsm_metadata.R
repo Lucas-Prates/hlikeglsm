@@ -12,8 +12,6 @@
 #' @param tolerance tolerance for an early stop of the optimization algorithm
 #' @param Z_norm_threshold Truncation threshold applied to Z.
 #' @param max_step_norm Z step size in each iteration
-#' @param model_return If 'best', returns only the model with highest
-#' likelihood. If 'all', returns models from all initializations
 #'
 #' @return A list containing the metadata information
 create_lsm_metadata = function(
@@ -27,7 +25,7 @@ create_lsm_metadata = function(
   tolerance,
   z_norm_threshold,
   max_step_norm,
-  model_return
+  var_type
 ) {
   metadata = list(
     n_samples = n_samples,
@@ -40,7 +38,7 @@ create_lsm_metadata = function(
     n_initializations = n_initializations,
     z_norm_threshold = z_norm_threshold,
     max_step_norm = max_step_norm,
-    model_return = model_return
+    var_type = var_type
   )
   return(metadata)
 }

@@ -8,7 +8,8 @@ update_z_lsm(
   node,
   x_node,
   y_node,
-  z,
+  z_without_node,
+  z_node_start,
   gamma,
   beta,
   intercept,
@@ -23,6 +24,10 @@ update_z_lsm(
 
 \item{y_node}{Target variables for the odes}
 
+\item{z_without_node}{z values for all nodes other than the specified}
+
+\item{z_node_start}{z value for the node}
+
 \item{gamma}{Parameter of the distribution of z}
 
 \item{z_distribution}{List containing the information about the distribution
@@ -35,10 +40,6 @@ of z}
 \item{similarity}{Similarity function}
 
 \item{x_offset}{Offset from the covariates}
-
-\item{z_without_node}{z values for all nodes other than the specified}
-
-\item{z_node_start}{z value for the node}
 }
 \value{
 Information on the update step for Z: if the optimization
