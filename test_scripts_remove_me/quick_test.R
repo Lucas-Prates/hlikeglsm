@@ -2,7 +2,7 @@ library(hlikelsm)
 library(igraph)
 
 sigma = 1.6
-n_samples = 60
+n_samples = 300
 intercept = - 3 * (log(n_samples) - log(log(n_samples)))
 beta = c(-1.2, 0.4, 4.0, 0, -0.49, 1.1, 0.3, -0.2, 0)
 dim_latent = 2
@@ -23,22 +23,13 @@ lsm_result = fit_lsm(
   z_distribution = list(name = "spherical_normal", dim_latent = dim_latent),
   y,
   max_iterations = 20,
-  n_initializations = 20
+  n_initializations = 3
 )
 
-summary(lsm_result, confint_level = 0.99)
+summary(lsm_result, confint_level = 0.95)
 plot(
   lsm_result$convergence_hlikelihood,
   xlab = "Iteration",
   ylab = "hlikehood"
 )
 plot(lsm_result$z)
-par(mfrow = c(1, 1))
-convergence_plot(lsm_result, parameter = "beta", true_value = beta)
-convergence_plot(lsm_result, parameter = "intercept", true_value = intercept)
-convergence_plot(lsm_result, parameter = "gamma", true_value = sigma)
-convergence_plot(lsm_result, parameter = "z")
-
-convergence_plot(lsm_result, parameter = "beta")
-convergence_plot(lsm_result, parameter = "intercept")
-convergence_plot(lsm_result, parameter = "gamma")

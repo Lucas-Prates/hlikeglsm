@@ -12,7 +12,7 @@ compute_logdensity_z = function(
   z_distribution,
   gamma
 ) {
-  n_samples = ncol(z)
+  n_samples = nrow(z)
   if (z_distribution$name == "spherical_normal") {
     density_z = dnorm(z, 0, gamma$sd)
     logdensity = sum(log(density_z))

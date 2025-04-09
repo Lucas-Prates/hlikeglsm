@@ -1,8 +1,9 @@
 library(hlikelsm)
 library(igraph)
 
+set.seed(42)
 sigma = 1.6
-n_samples = 90
+n_samples = 30
 intercept = 0.2
 beta = c(-1.2, 0.4, 4.0, 0, -0.49, 1.1, 0.3, -0.2, 0)
 dim_latent = 2
@@ -20,28 +21,61 @@ test_data = rlsm(
 )
 plot(test_data)
 y = as_adjacency_matrix(test_data$graph)
-lsm_result = fit_lsm(
-  test_data$x,
-  z_distribution = list(name = "spherical_normal", dim_latent = dim_latent),
-  similarity = similarity,
-  y,
-  max_iterations = 30,
-  n_initializations = 1
+system.time(
+  lsm_result <- fit_lsm(
+    test_data$x,
+    z_distribution = list(name = "spherical_normal", dim_latent = dim_latent),
+    similarity = similarity,
+    y,
+    max_iterations = 30,
+    n_initializations = 3
+  )
 )
-
 summary(lsm_result, confint_level = 0.99)
+par(mfrow = c(1, 1))
 plot(
   lsm_result$convergence_hlikelihood,
   xlab = "Iteration",
-  ylab = "hlikehood"
+  ylab = "h-likelihood"
 )
-plot(lsm_result$z)
+plot(lsm_result$z, xlab = "z1", ylab = "z2")
+par(mfrow = c(1, 2))
+plot(
+  test_data$graph,
+  vertex.size = 5,
+  layout = lsm_result$z,
+  main = "Estimated Z"
+)
+plot(
+  test_data$graph,
+  vertex.size = 5,
+  layout = test_data$z,
+  main = "True Z"
+)
+
+procrustes_solution = orthogonal_procrustes_matrices(
+  test_data$z,
+  lsm_result$z
+)
+par(mfrow = c(1, 2))
+plot(
+  test_data$graph,
+  vertex.size = 5,
+  layout = procrustes_solution$a,
+  main = "True Z"
+)
+plot(
+  test_data$graph,
+  vertex.size = 5,
+  layout = procrustes_solution$b,
+  main = "Estimated Z Procustes"
+)
+
+
 par(mfrow = c(1, 1))
 convergence_plot(lsm_result, parameter = "beta", true_value = beta)
 convergence_plot(lsm_result, parameter = "intercept", true_value = intercept)
-convergence_plot(lsm_result, parameter = "gamma", true_value = sigma)
 convergence_plot(lsm_result, parameter = "z")
 
 convergence_plot(lsm_result, parameter = "beta")
 convergence_plot(lsm_result, parameter = "intercept")
-convergence_plot(lsm_result, parameter = "gamma")
