@@ -121,6 +121,7 @@ summary.lsm = function(
   cat("  link:", lsm_obj$metadata$link, "\n")
   cat("  similarity:", lsm_obj$metadata$similarity, "\n")
   cat("  hlikelihood value:", round(lsm_obj$hlikelihood, digits), "\n")
+  cat("  variance type:", lsm_obj$metadata$var_type, "\n")
   ###
 
   ### print beta info
@@ -145,7 +146,7 @@ summary.lsm = function(
 
   param_value = lsm_obj$intercept
   # TODO: remember to check why there are negative values in var diagonal
-  param_sd = sqrt(abs(lsm_obj$beta_var[1, 1]))
+  param_sd = sqrt(lsm_obj$beta_var[1, 1])
   confint_info = compute_confint(param_value, param_sd, confint_level)
   row_intercept = paste0(
     fill_with_spaces("  (Intercept)"),
@@ -162,7 +163,7 @@ summary.lsm = function(
   dim_beta = length(lsm_obj$beta)
   for (i in 1:dim_beta) {
     param_value = lsm_obj$beta[i]
-    param_sd = sqrt(abs(lsm_obj$beta_var[i + 1, i + 1]))
+    param_sd = sqrt(lsm_obj$beta_var[i + 1, i + 1])
     confint_info = compute_confint(param_value, param_sd, confint_level)
     row = paste0(
       fill_with_spaces(paste0("  Beta", i)),

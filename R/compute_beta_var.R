@@ -7,8 +7,13 @@ compute_beta_var = function(
   predictions,
   z_distribution,
   link,
-  similarity
+  similarity,
+  var_type,
+  variance_c = function(n){return(n * log(log(n)))}
 ) {
+  dim_beta = length(beta)
+  n_samples = nrow(z)
+  beta_var = matrix(NA, nrow = dim_beta + 1, ncol = dim_beta + 1)
   i_bb = compute_fisher_beta_beta(
     x,
     beta,
@@ -17,29 +22,41 @@ compute_beta_var = function(
     predictions,
     link
   )
-  i_beta_z_dependence_term = compute_dependence_term(
-    x,
-    z,
-    beta,
-    gamma,
-    eta,
-    predictions,
-    z_distribution,
-    link,
-    similarity
-  )
-  dim_beta = length(beta)
-  beta_var = matrix(NA, nrow = dim_beta + 1, ncol = dim_beta + 1)
-  tryCatch(
-    expr = {
-      beta_var = solve(i_bb - i_beta_z_dependence_term)
-    },
-    error = function(e) {
-      return()
-    }
-  )
-
-  return(beta_var)
+  if (var_type == "optimistic") {
+    tryCatch(
+      expr = {
+        beta_var = solve(i_bb)
+      },
+      error = function(e) {
+        return()
+      }
+    )
+    beta_var = variance_c(n_samples) * beta_var
+    return(beta_var)
+  }
+  if (var_type == "asymp_exact") {
+    stop("need to implement this correcty!")
+    i_beta_z_dependence_term = compute_dependence_term(
+      x,
+      z,
+      beta,
+      gamma,
+      eta,
+      predictions,
+      z_distribution,
+      link,
+      similarity
+    )
+    tryCatch(
+      expr = {
+        beta_var = solve(i_bb - i_beta_z_dependence_term)
+      },
+      error = function(e) {
+        return()
+      }
+    )
+    return(beta_var)
+  }
 }
 
 compute_fisher_beta_beta = function(
