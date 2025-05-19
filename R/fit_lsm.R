@@ -20,12 +20,7 @@
 #' (sqrt(plogis(0.999)) * (0.5 + (n_samples / 100)))
 #' @param max_step_norm Z step size in each iteration
 #' @param var_type A string stating the type of variance-covariance matrix.
-#' There are two possibilities: ("optimistic", "asymp_exact"). The "optimistic"
-#' type is the default and returns a matrix that is computed in O(n_samples^2)
-#' but creates confidence intervals that are shorter than the true one for the
-#' given confidence level. The "asymp_exact" computes the asymptotically exact
-#' variance-covariance, but it takes O(n_samples^3) and might be unfeasible
-#' for larger datasets.
+#' Available possibilities: ("asymp_exact").
 #' @param verbose If true, prints the estimation progress
 #'
 #' @return A LSM object containing the fitted model information
@@ -44,7 +39,7 @@ fit_lsm = function(
   tolerance = 1e-4,
   z_norm_threshold = NULL,
   max_step_norm = 0.5,
-  var_type = "optimistic",
+  var_type = "asymp_exact",
   verbose = TRUE
 ) {
   n_samples = nrow(y)
@@ -150,22 +145,12 @@ fit_lsm = function(
   ###
   # Compute variance-covariance matrix and predictions
   # only for the best model
-  eta_predictions_info = compute_eta_predictions(
-    n_samples,
-    x,
-    best_model$z,
-    best_model$beta,
-    link_function,
-    similarity_function
-  )
-  best_model$predictions = eta_predictions_info$predictions
+
   beta_var = compute_beta_var(
     x = x,
     z = best_model$z,
     beta = best_model$beta,
     gamma = best_model$gamma,
-    eta = eta_predictions_info$eta,
-    predictions = best_model$predictions,
     z_distribution = z_distribution,
     link = link,
     similarity = similarity,

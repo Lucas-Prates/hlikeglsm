@@ -56,9 +56,14 @@ initialize_lsm = function(
         )
       }
       if (z_distribution$name == "gmm") {
+        if (is.null(z_distribution$n_groups)) {
+          n_groups = 2
+        } else {
+          n_groups = z_distribution$n_groups
+        }
         z_sampler = create_z_sampler_gmm(
           dim_latent = z_distribution$dim_latent,
-          n_communities = z_distribution$n_groups
+          n_communities = n_groups
         )
         z_info = z_sampler(n_samples = n_samples)
         z = z_info$z

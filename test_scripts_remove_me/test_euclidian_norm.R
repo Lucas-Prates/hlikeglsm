@@ -28,7 +28,7 @@ system.time(
     similarity = similarity,
     y,
     max_iterations = 30,
-    n_initializations = 3
+    n_initializations = 1
   )
 )
 summary(lsm_result, confint_level = 0.99)

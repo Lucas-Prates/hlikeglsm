@@ -29,7 +29,7 @@ plot(test_data)
 y = as_adjacency_matrix(test_data$graph)
 lsm_result = fit_lsm(
   test_data$x,
-  z_distribution = list(name = "gmm", dim_latent = dim_latent, n_groups = 2),
+  z_distribution = list(name = "gmm", dim_latent = dim_latent),
   y,
   max_iterations = 40,
   n_initializations = 5

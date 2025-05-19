@@ -16,7 +16,7 @@ fit_lsm(
   tolerance = 1e-04,
   z_norm_threshold = NULL,
   max_step_norm = 0.5,
-  var_type = "optimistic",
+  var_type = "asymp_exact",
   verbose = TRUE
 )
 }
@@ -48,12 +48,7 @@ initialization}
 \item{max_step_norm}{Z step size in each iteration}
 
 \item{var_type}{A string stating the type of variance-covariance matrix.
-There are two possibilities: ("optimistic", "asymp_exact"). The "optimistic"
-type is the default and returns a matrix that is computed in O(n_samples^2)
-but creates confidence intervals that are shorter than the true one for the
-given confidence level. The "asymp_exact" computes the asymptotically exact
-variance-covariance, but it takes O(n_samples^3) and might be unfeasible
-for larger datasets.}
+Available possibilities: ("asymp_exact").}
 
 \item{verbose}{If true, prints the estimation progress}
 

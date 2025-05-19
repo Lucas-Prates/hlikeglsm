@@ -1,9 +1,3 @@
-# Auxiliary function to avoid computational problems
-truncate_prob = function(prob) {
-  threshold = 1e-7
-  return(max(min(prob, 1 - threshold), threshold))
-}
-
 hlike_z_node_fun = function(
   z_node,
   x_offset,
@@ -37,7 +31,10 @@ hlike_z_node_fun = function(
       logdensity_z = - (1 / (2 * (gamma$sd ^ 2))) * (norm(z_node, "2") ^ 2)
   }
   ###
-  #cat("logdensity_z: ", logdensity_z, "\n")
+  #n_samples = length(y_node) + 1
+  #regularization = - (1 / n_samples) * (1 / (norm(z_node, "2") ** 2))
+
+  #hlike = hlike + logdensity_z + regularization
   hlike = hlike + logdensity_z
 
   return(scale * hlike)
@@ -72,9 +69,14 @@ hlike_z_node_grad = function(
       logdensity_z_grad = - (1 / (gamma$sd ^ 2)) * z_node
   }
   ###
-  #cat("logdensity_z: ", logdensity_z, "\n")
-  grad = grad + logdensity_z_grad
 
+  ### regularization
+  #n_samples = length(y_node) + 1
+  #regularization_grad  = - (1 / n_samples) * 2 * z_node / (norm(z_node, "2") ** 4)
+  ###
+  #grad = grad + logdensity_z_grad + regularization_grad
+
+  grad = grad + logdensity_z_grad
   return(scale * grad)
 }
 

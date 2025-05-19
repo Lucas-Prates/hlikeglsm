@@ -20,7 +20,12 @@ compute_logdensity_z = function(
   if (z_distribution$name == "gmm") {
     logdensity = 0
     p = gamma$parameters$pro
-    n_groups = z_distribution$n_groups
+    if (is.null(z_distribution$n_groups)) {
+     n_groups = gamma$G
+    }
+    else {
+      n_groups = z_distribution$n_groups
+    }
     for (i in 1:n_samples) {
       gaussian_density_vector = numeric(n_groups)
       for (group in 1:n_groups) {

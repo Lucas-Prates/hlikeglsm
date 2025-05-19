@@ -84,15 +84,40 @@ update_z_lsm = function(
     if (z_node_start_norm > z_norm_threshold) {
       z_node_start = 0.99 * (z_node_start / z_node_start_norm)
     }
-    #optim_result = nloptr::nloptr(
+    optim_result = nloptr::nloptr(
+      x0 = z_node_start,
+      eval_f = hlike_z_node_fun,
+      eval_grad_f = hlike_z_node_grad,
+      lb = rep(-z_norm_threshold, dim_latent),
+      ub = rep(z_norm_threshold, dim_latent),
+      opts = list(
+        "algorithm" = "NLOPT_LD_LBFGS",
+        "maxeval" = 400,
+        "xtol_rel" = 1.0e-7
+      ),
+      ### function arguments
+      x_offset = x_offset,
+      y_node = y_node,
+      z_without_node = z_without_node,
+      z_distribution = z_distribution,
+      gamma = gamma,
+      link_function = link_function,
+      similarity = similarity,
+      scale = -1
+    )
+    z_node = optim_result$solution
+    update_info$converged = optim_result$status
+    update_info$loglike = optim_result$objective
+    #optim_result = nloptr::auglag(
     #  x0 = z_node_start,
-    #  eval_f = hlike_z_node_fun,
-    #  eval_grad_f = hlike_z_node_grad,
+    #  fn = hlike_z_node_fun,
+    #  gr = hlike_z_node_grad,
     #  hin = h_like_inequality,
-    #  lb = rep(-z_norm_threshold, dim_latent),
-    #  ub = rep(z_norm_threshold, dim_latent),
-    #  opts = list(
-    #    "algorithm" = "NLOPT_LD_LBFGS",
+    #  hinjac = h_like_inequality_grad,
+    #  lower = rep(-z_norm_threshold, dim_latent),
+    #  upper = rep(z_norm_threshold, dim_latent),
+    #  localsolver = "LBFGS",
+    #  control = list(
     #    "maxeval" = 1000,
     #    "xtol_rel" = 1.0e-7
     #  ),
@@ -106,40 +131,14 @@ update_z_lsm = function(
     #  similarity = similarity,
     #  scale = -1
     #)
-    #z_node = optim_result$solution
-    #update_info$converged = optim_result$status
-    #update_info$loglike = optim_result$objective
-    optim_result = nloptr::auglag(
-      x0 = z_node_start,
-      fn = hlike_z_node_fun,
-      gr = hlike_z_node_grad,
-      hin = h_like_inequality,
-      hinjac = h_like_inequality_grad,
-      lower = rep(-z_norm_threshold, dim_latent),
-      upper = rep(z_norm_threshold, dim_latent),
-      localsolver = "LBFGS",
-      control = list(
-        "maxeval" = 1000,
-        "xtol_rel" = 1.0e-7
-      ),
-      ### function arguments
-      x_offset = x_offset,
-      y_node = y_node,
-      z_without_node = z_without_node,
-      z_distribution = z_distribution,
-      gamma = gamma,
-      link_function = link_function,
-      similarity = similarity,
-      scale = -1
-    )
-    z_node = optim_result$par
-    update_info$converged = optim_result$convergence
-    update_info$loglike = optim_result$value
+    #z_node = optim_result$par
+    #update_info$converged = optim_result$convergence
+    #update_info$loglike = optim_result$value
 
   } else {
     stop(
-      "We currently only support model fitting for the 'inner_product'
-      similarity!"
+      "We currently only support model fitting for the 'inner_product' and
+      'euclidian_norm' similarities!"
     )
   }
   update_info$z_node = z_node
