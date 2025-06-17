@@ -23,7 +23,7 @@ rlsm(
 The dimension must match the third dimension of array X.}
 
 \item{link}{Name of the link function used to compute the probabilities.
-Available link functions: c("logit", "probit").}
+Available link functions: c("logit", "probit", "cloglog").}
 
 \item{similarity}{Name of the similarity function mapping pair of latent
 variables to real numbers. Available similarity functions:

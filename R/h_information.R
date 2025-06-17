@@ -133,6 +133,10 @@ compute_hinfo_z_z = function(
     if (z_distribution$name == "spherical_normal") {
       z_dist_var = diag(1 / gamma$sd ^ 2, dim_latent)
     }
+    if (z_distribution$name == "gmm") {
+      # TODO: the variance is incorrect for the GMM! Change it!
+      z_dist_var = diag(1, dim_latent)
+    }
     terms_sum = terms_sum + z_dist_var
     i_zz[index_start:index_end, index_start:index_end] = terms_sum
   }

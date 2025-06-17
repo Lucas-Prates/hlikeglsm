@@ -13,7 +13,14 @@ create_link_function = function(link) {
     probit = {
       link_function = pnorm
     },
+    cloglog = {
+      link_function = cloglog
+    },
     stop("Invalid link function!")
   )
   return(link_function)
+}
+
+cloglog = function(x){
+  return(1 - exp(-exp(x)))
 }

@@ -31,8 +31,8 @@ lsm_result = fit_lsm(
   test_data$x,
   z_distribution = list(name = "gmm", dim_latent = dim_latent),
   y,
-  max_iterations = 40,
-  n_initializations = 5
+  max_iterations = 10,
+  z_initialization = "spectral"
 )
 
 summary(lsm_result, confint_level = 0.99)
@@ -49,12 +49,4 @@ plot(
   ylab = "Z2",
   main = "Fitted Z by LSM"
 )
-par(mfrow = c(1, 1))
-convergence_plot(lsm_result, parameter = "beta", true_value = beta)
-convergence_plot(lsm_result, parameter = "intercept", true_value = intercept)
-convergence_plot(lsm_result, parameter = "gamma", true_value = sigma)
-convergence_plot(lsm_result, parameter = "z")
 
-convergence_plot(lsm_result, parameter = "beta")
-convergence_plot(lsm_result, parameter = "intercept")
-convergence_plot(lsm_result, parameter = "gamma")

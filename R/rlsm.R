@@ -5,7 +5,7 @@
 #' @param beta Regression linear coefficients multiplying covariate array X.
 #' The dimension must match the third dimension of array X.
 #' @param link Name of the link function used to compute the probabilities.
-#' Available link functions: c("logit", "probit").
+#' Available link functions: c("logit", "probit", "cloglog").
 #' @param similarity Name of the similarity function mapping pair of latent
 #' variables to real numbers. Available similarity functions:
 #' c("inner_product", "norm2").
@@ -207,7 +207,7 @@ create_x_sampler_rnorm = function(
     x = array(rnorm(n_samples * n_samples * dim_beta, mu, sigma),
               dim = c(n_samples, n_samples, dim_beta))
     for (k in 1:dim_beta){
-      x[, , k] = (x[, , k] + t(x[, , k])) / 2
+      x[, , k] = ((x[, , k] + t(x[, , k]) - mu) / (sqrt(2))) + mu
     }
     x_info = list(
       x = x,
