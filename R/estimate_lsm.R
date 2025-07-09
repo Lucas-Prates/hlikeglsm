@@ -99,10 +99,10 @@ estimate_lsm = function(
       ### To avoid z going to inf because a node has no links
       ### we impose some restrictions
       new_z_node = updated_z_info$z_node
-      if (similarity == "euclidian_norm") {
-        z[node, ] = new_z_node
-      }
-      if (similarity == "inner_product") {
+      #if (similarity == "euclidean_norm") {
+      #  z[node, ] = new_z_node
+      #}
+      if ((similarity == "inner_product") || (similarity == "euclidean_norm")) {
         norm_diff = norm(z[node, ] - new_z_node, "2")
         convergence_z_norm_diff[loop_number] = norm_diff
         delta_z = min(max_step_norm, norm_diff) * (

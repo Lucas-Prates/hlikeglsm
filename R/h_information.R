@@ -71,8 +71,11 @@ compute_hinfo_beta_z = function(
           # offset because of the intercept
           x_ikr = x[i, k, r - 1]
         }
-        if (similarity == "inner_product"){
+        if (similarity == "inner_product") {
           term = w[i, k] * x_ikr * z[i, ]
+        }
+        if (similarity == "euclidean_norm") {
+          term = 2 * w[i, k] * x_ikr * (z[k, ] - z[i, ])
         }
         terms_sum = terms_sum + term
       }
@@ -113,6 +116,9 @@ compute_hinfo_z_z = function(
       if (similarity == "inner_product") {
         term = w[r, k] * (z[k, ] %*% t(z[r, ]))
       }
+      if (similarity == "euclidean_norm") {
+        term = 4 * w[r, k] * ((z[k, ] - z[r, ]) %*% t(z[r, ] - z[k, ]))
+      }
       i_zz[index_start_r:index_end_r, index_start_k:index_end_k] = term
       i_zz[index_start_k:index_end_k, index_start_r:index_end_r] = t(term)
     }
@@ -127,6 +133,9 @@ compute_hinfo_z_z = function(
     for (i in 1:n_samples) {
       if (similarity == "inner_product") {
         term = w[i, k] * (z[i, ] %*% t(z[i, ]))
+      }
+      if (similarity == "euclidean_norm") {
+        term = 4 * w[i, k] * ((z[k, ] - z[i, ]) %*% t(z[k, ] - z[i, ]))
       }
       terms_sum = terms_sum + term
     }

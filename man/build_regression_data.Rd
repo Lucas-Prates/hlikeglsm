@@ -4,7 +4,7 @@
 \alias{build_regression_data}
 \title{Transforms X and Y to regression data format}
 \usage{
-build_regression_data(n_samples, x, y)
+build_regression_data(n_samples, x, y, intercept_function)
 }
 \arguments{
 \item{n_samples}{Number of nodes}
@@ -17,7 +17,7 @@ build_regression_data(n_samples, x, y)
 A list containing three elements:
 y_regression_vector: a (n * (n-1) / 2) dimensional vector of the binary
 target
-x_regression_matrix: a (n * (n-1) / 2, p) matrix of covariates
+x_regression_matrix: a (n * (n-1) / 2, p + 1) matrix of covariates
 node_indices_matrix: a matrix whose i-th row contains all observations
 indices in regression form that correspond to the i-th node. Note that
 entry (i, j) does \emph{NOT} correspond to the observation index associated

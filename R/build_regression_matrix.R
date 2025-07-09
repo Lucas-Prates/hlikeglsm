@@ -7,15 +7,15 @@
 #' @return A list containing three elements:
 #' y_regression_vector: a (n * (n-1) / 2) dimensional vector of the binary
 #' target
-#' x_regression_matrix: a (n * (n-1) / 2, p) matrix of covariates
+#' x_regression_matrix: a (n * (n-1) / 2, p + 1) matrix of covariates
 #' node_indices_matrix: a matrix whose i-th row contains all observations
 #' indices in regression form that correspond to the i-th node. Note that
 #' entry (i, j) does *NOT* correspond to the observation index associated
 #' between node i and node j.
 #' @export
-build_regression_data = function(n_samples, x, y) {
+build_regression_data = function(n_samples, x, y, intercept_function) {
   dim_x = dim(x)[3]
-  x_regression_matrix = matrix(NA, nrow = choose(n_samples, 2), ncol = dim_x)
+  x_regression_matrix = matrix(NA, nrow = choose(n_samples, 2), ncol = dim_x + 1)
   y_regression_vector = matrix(NA, nrow = choose(n_samples, 2), ncol = 1)
 
   # we need to know which indices of the regression matrices are associated to
@@ -31,7 +31,8 @@ build_regression_data = function(n_samples, x, y) {
     for (j in (i + 1):(n_samples)) {
       row_number = row_number + 1
       y_regression_vector[row_number] = y[i, j]
-      x_regression_matrix[row_number, ] = x[i, j, ]
+      x_regression_matrix[row_number, 1] = intercept_function(n_samples)
+      x_regression_matrix[row_number, 2:(dim_x + 1)] = x[i, j, ]
       node_insertion_col[i] = node_insertion_col[i] + 1
       node_indices_matrix[i, node_insertion_col[i]] = row_number
       node_insertion_col[j] = node_insertion_col[j] + 1

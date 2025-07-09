@@ -34,10 +34,10 @@ update_z_lsm = function(
   n_samples = length(y_node)
   dim_beta = length(beta)
   dim_latent = length(z_node_start)
-  if (dim_beta > 1) {
-    x_offset = x_node %*% beta + intercept
+  if (dim_beta > 0) {
+    x_offset = x_node %*% c(intercept, beta)
   } else {
-    x_offset = x_node * beta + intercept
+    x_offset = x_node %*% c(intercept, beta)
   }
   if (similarity == "inner_product") {
     # does not have intercept by default
@@ -56,7 +56,7 @@ update_z_lsm = function(
     update_info$converged = glm_model$converged
     update_info$loglike = logLik(glm_model)
     z_node = glm_model$coefficients
-  } else if (similarity == "euclidian_norm") {
+  } else if (similarity == "euclidean_norm") {
     link_function = create_link_function(link)
     similarity_function = create_similarity_function(similarity)
 
@@ -138,7 +138,7 @@ update_z_lsm = function(
   } else {
     stop(
       "We currently only support model fitting for the 'inner_product' and
-      'euclidian_norm' similarities!"
+      'euclidean_norm' similarities!"
     )
   }
   update_info$z_node = z_node
@@ -168,7 +168,7 @@ update_beta_lsm = function(
 ) {
   glm_info = list()
   glm_model = suppressWarnings(stats::glm(
-    y ~ x + offset(z_regression_vector),
+    y ~ 0 + x + offset(z_regression_vector),
     family = stats::binomial(link = link),
     start = c(initial_intercept, initial_beta)
   ))
@@ -180,7 +180,7 @@ update_beta_lsm = function(
   #  start = c(initial_intercept, initial_beta)
   #))
   glm_info$intercept = glm_model$coefficients[1]
-  dim_beta = ncol(x)
+  dim_beta = ncol(x) - 1
   glm_info$beta = glm_model$coefficients[2:(dim_beta + 1)]
   glm_info$converged = glm_model$converged
   glm_info$loglike = logLik(glm_model)

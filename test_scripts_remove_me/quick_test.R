@@ -3,7 +3,7 @@ library(igraph)
 
 n_samples = 100
 sigma = 1.6
-intercept = 0.4
+intercept = - 2 * log(n_samples)
 beta = c(-1.2, 0.4, 4.0, 0, -0.49, 1.1, 0.3, -0.2, 0)
 dim_latent = 2
 z_sampler = create_z_sampler_spherical_normal(
@@ -23,6 +23,7 @@ lsm_result = fit_lsm(
   test_data$x,
   z_distribution = list(name = "spherical_normal", dim_latent = dim_latent),
   y,
+  intercept_function = function(n) {-log(n)},
   max_iterations = 30,
   n_initializations = 3,
   z_initialization = "spectral",

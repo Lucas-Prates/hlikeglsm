@@ -10,6 +10,9 @@ fit_lsm(
   z_distribution = list(name = "spherical_normal", dim_latent = 2),
   link = "logit",
   similarity = "inner_product",
+  intercept_function = function(n) {
+     return(1)
+ },
   n_initializations = 3,
   z_initialization = "random",
   max_iterations = 30,

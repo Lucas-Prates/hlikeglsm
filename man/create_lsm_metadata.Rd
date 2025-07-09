@@ -10,6 +10,7 @@ create_lsm_metadata(
   z_distribution,
   link,
   similarity,
+  intercept_function,
   n_initializations,
   max_iterations,
   tolerance,

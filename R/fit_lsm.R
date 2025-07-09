@@ -33,6 +33,7 @@ fit_lsm = function(
   z_distribution = list(name = "spherical_normal", dim_latent = 2),
   link = "logit",
   similarity = "inner_product",
+  intercept_function = function(n) {return(1)},
   n_initializations = 3,
   z_initialization = "random",
   max_iterations = 30,
@@ -51,7 +52,8 @@ fit_lsm = function(
   regression_data = build_regression_data(
     n_samples,
     x,
-    y
+    y,
+    intercept_function
   )
   similarity_function = create_similarity_function(similarity)
   link_function = create_link_function(link)
@@ -118,6 +120,7 @@ fit_lsm = function(
       z_distribution = z_distribution,
       link = link,
       similarity = similarity,
+      intercept_function = intercept_function,
       n_initializations = n_initializations,
       max_iterations = max_iterations,
       tolerance = tolerance,

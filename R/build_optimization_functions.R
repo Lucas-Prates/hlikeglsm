@@ -11,8 +11,8 @@ hlike_z_node_fun = function(
 ) {
 
   ### conditional loglike part
-  if (similarity == "euclidian_norm") {
-    # optimize the computation for the euclidian norm
+  if (similarity == "euclidean_norm") {
+    # optimize the computation for the euclidean norm
     alpha_z = - (apply(
       t(z_without_node) - z_node,
       MARGIN = 2,
@@ -27,9 +27,9 @@ hlike_z_node_fun = function(
 
   ### logdensity z
   logdensity_z = 0
-  if (z_distribution$name == "spherical_normal") {
-      logdensity_z = - (1 / (2 * (gamma$sd ^ 2))) * (norm(z_node, "2") ^ 2)
-  }
+  #if (z_distribution$name == "spherical_normal") {
+  #    logdensity_z = - (1 / (2 * (gamma$sd ^ 2))) * (norm(z_node, "2") ^ 2)
+  #}
   ###
   #n_samples = length(y_node) + 1
   #regularization = - (1 / n_samples) * (1 / (norm(z_node, "2") ** 2))
@@ -53,8 +53,8 @@ hlike_z_node_grad = function(
 ) {
 
   ### conditional loglike part
-  if (similarity == "euclidian_norm") {
-    # optimize the computation for the euclidian norm
+  if (similarity == "euclidean_norm") {
+    # optimize the computation for the euclidean norm
     alpha_z = - (apply(t(z_without_node) - z_node, 2, norm, type = "2") ^ 2)
     z_diff = 2 * t(t(z_without_node) - z_node)
   }

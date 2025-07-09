@@ -3,15 +3,18 @@ library(igraph)
 
 set.seed(42)
 sigma = 1.6
-n_samples = 30
-intercept = 0.2
+n_samples = 100
+intercept_function = function(n) {
+  return(qlogis( log(n) / n))
+}
+intercept = (1 / 4) * intercept_function(n)
 beta = c(-1.2, 0.4, 4.0, 0, -0.49, 1.1, 0.3, -0.2, 0)
 dim_latent = 2
 z_sampler = create_z_sampler_spherical_normal(
   dim_latent = dim_latent,
   sigma = sigma
 )
-similarity = "euclidian_norm"
+similarity = "euclidean_norm"
 test_data = rlsm(
   n_samples = n_samples,
   z_sampler = z_sampler,
@@ -20,14 +23,17 @@ test_data = rlsm(
   similarity = similarity
 )
 plot(test_data)
+log(n_samples) / n_samples
+ecount(test_data$graph) / (choose(n_samples, 2))
 y = as_adjacency_matrix(test_data$graph)
 system.time(
   lsm_result <- fit_lsm(
     test_data$x,
     z_distribution = list(name = "spherical_normal", dim_latent = dim_latent),
     similarity = similarity,
+    intercept_function = intercept_function,
     y,
-    max_iterations = 30,
+    max_iterations = 20,
     n_initializations = 1
   )
 )

@@ -20,7 +20,7 @@ z_sampler = create_z_sampler_gmm(
   )),
   sigma = c(0.4, 0.2, 0.1)
 )
-similarity = "euclidian_norm"
+similarity = "euclidean_norm"
 test_data = rlsm(
   n_samples = n_samples,
   z_sampler = z_sampler,

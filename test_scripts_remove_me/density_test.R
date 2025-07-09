@@ -7,11 +7,11 @@ create_similarity_function = function(similarity) {
     inner_product = {
       similarity_function = function(zi, zj) {return(zi %*% zj)}
     },
-    euclidian_norm = {
+    euclidean_norm = {
       similarity_function = function(zi, zj) {return(- norm(zi - zj, "2") ^ 2)}
     },
     stop("Invalid similarity function! Available functions are
-         ('inner_product', 'euclidian_norm') ")
+         ('inner_product', 'euclidean_norm') ")
   )
   return(similarity_function)
 }
@@ -58,7 +58,7 @@ test_data = rlsm(
   z_sampler = z_sampler,
   intercept = intercept,
   beta = beta,
-  similarity = "euclidian_norm",
+  similarity = "euclidean_norm",
   link = "cloglog"
 )
 eta = get_observed_eta(test_data)
