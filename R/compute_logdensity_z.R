@@ -1,43 +1,24 @@
 #' Computes the log density of the latent variable z
 #'
+#' @param interaction String containing the name of the interaction function
 #' @param z Latent variable matrix
-#' @param z_distribution List containing the information about the distribution
-#' of z
 #' @param gamma Parameter of the distribution of z
 #'
-#' @import mclust
-#'
 compute_logdensity_z = function(
+  interaction,
   z,
-  z_distribution,
   gamma
 ) {
   n_samples = nrow(z)
-  if (z_distribution$name == "spherical_normal") {
+  dim_latent = ncol(z)
+  if ((interaction == "nre_inner_product") || (interaction == "nre_euclidean")) {
+    density_z = dnorm(z[, 1], 0, gamma$nre_sd)
+    density_z = density_z * dnorm(z[, 2:dim_latent], 0, gamma$sd)
+  } else if (interaction == "nre") {
+    density_z = dnorm(z, 0, gamma$nre_sd)
+  } else {
     density_z = dnorm(z, 0, gamma$sd)
-    logdensity = sum(log(density_z))
   }
-  if (z_distribution$name == "gmm") {
-    logdensity = 0
-    p = gamma$parameters$pro
-    if (is.null(z_distribution$n_groups)) {
-     n_groups = gamma$G
-    }
-    else {
-      n_groups = z_distribution$n_groups
-    }
-    for (i in 1:n_samples) {
-      gaussian_density_vector = numeric(n_groups)
-      for (group in 1:n_groups) {
-        gaussian_density_vector[group] = mclust::dmvnorm(
-          matrix(z[i, ], nrow = 1),
-          mean = gamma$parameters$mean[, group],
-          sigma = gamma$parameters$variance$sigma[, , group]
-        )
-      }
-      density_z = p %*% gaussian_density_vector
-      logdensity = logdensity + log(density_z)
-    }
-  }
+  logdensity = sum(log(density_z))
   return(logdensity)
 }

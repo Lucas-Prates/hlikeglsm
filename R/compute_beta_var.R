@@ -2,106 +2,106 @@
 compute_beta_var = function(
   x,
   z,
+  intercept,
   beta,
   gamma,
-  z_distribution,
-  link,
-  similarity,
-  var_type
+  y_distribution,
+  interaction,
+  y_sd = NULL
 ) {
   dim_beta = length(beta)
   n_samples = nrow(z)
-  similarity_function = create_similarity_function(similarity)
-  link_function = create_link_function(link)
+  beta_var = NULL
 
-  eta_probabilities_info = compute_eta_probabilities(
+  # if a sd is NULL, we replace by a decoy numeric value for c++ compatibility
+  z_sd = gamma$sd
+  nre_sd = gamma$nre_sd
+  if(is.null(z_sd)) {
+    z_sd = 1
+  }
+
+  if(is.null(nre_sd)) {
+    nre_sd = 1
+  }
+
+  if (is.null(y_sd)) {y_sd = 1;}
+  weights = compute_weights (
     n_samples,
     x,
     z,
+    intercept,
     beta,
-    link_function,
-    similarity_function
+    interaction,
+    y_distribution,
+    y_sd
   )
-  eta = eta_probabilities_info$eta
-  probabilities = eta_probabilities_info$probabilities
-  beta_var = NULL
-  i_bb = compute_hinfo_beta_beta(
+  i_bb = compute_ibb(
+    n_samples,
     x,
-    beta,
-    gamma,
-    eta,
-    probabilities,
-    link
+    weights
   )
-  i_bz = compute_hinfo_beta_z(
+  i_bz = compute_ibz(
+    n_samples,
     x,
     z,
-    beta,
-    gamma,
-    eta,
-    probabilities,
-    link,
-    similarity
+    weights,
+    interaction
   )
-  i_zz = compute_hinfo_z_z(
-    x,
+  i_zz = compute_izz(
+    n_samples,
     z,
-    beta,
-    gamma,
-    eta,
-    probabilities,
-    link,
-    similarity,
-    z_distribution
+    weights,
+    interaction,
+    z_sd,
+    nre_sd
   )
-  if (var_type == "asymp_exact") {
-    tryCatch(
-      expr = {
-        beta_var = matrix(NA, nrow = dim_beta + 1, ncol = dim_beta + 1)
-        inv_i_zz = solve(i_zz)
-        beta_var = solve(i_bb - i_bz %*% inv_i_zz %*% t(i_bz))
-      },
-      error = function(e) {
-        return()
-      }
-    )
-  }
+
+  tryCatch(
+    expr = {
+      beta_var = matrix(NA, nrow = dim_beta + 1, ncol = dim_beta + 1)
+      inv_i_zz = solve(i_zz)
+      beta_var = solve(i_bb - i_bz %*% inv_i_zz %*% t(i_bz))
+    },
+    error = function(e) {
+      return()
+    }
+  )
   return(beta_var)
 }
 
 #' Computes the variance for the beta parameters in the Latent
 #' Space Model
 #'
-#' @param lsm_obj Computes the edges probabilities from a fitted LSM
+#' @param glsm_obj Computes the edges probabilities from a fitted LSM
 #' @param x The covariate array matrix used to fit the model
 #'
 #' @return A p x p variance-covariance matrix of the estimator for beta
 #'
 #' @export
-get_lsm_variance = function(
-  lsm_obj,
+get_glsm_variance = function(
+  glsm_obj,
   x = NULL
 ) {
-  if (!is(lsm_obj, "lsm")) {
+  if (!is(glsm_obj, "lsm")) {
     stop("Object must be a member of the 'lsm' class!")
   }
-  if (!is.null(lsm_obj$beta_var)) {
-    beta_var = lsm_obj$beta_var
-  }
+  # if (!is.null(glsm_obj$beta_var)) {
+  #   beta_var = glsm_obj$beta_var
+  # }
   else {
     if (is.null(x)) {
-      stop("Covariates array 'x' cannot be NULL when the LSM variance is null!")
+      stop("Covariates array 'x' cannot be NULL when the glsm variance is null!")
     }
-    metadata = lsm_obj$metadata
+    metadata = glsm_obj$metadata
     beta_var = compute_beta_var(
       x,
-      lsm_obj$z,
-      lsm_obj$beta,
-      lsm_obj$gamma,
-      metadata$z_distribution,
-      metadata$link,
-      metadata$similarity,
-      metadata$var_type
+      glsm_obj$z,
+      glsm_obj$intercept,
+      glsm_obj$beta,
+      glsm_obj$gamma,
+      metadata$y_distribution,
+      metadata$interaction,
+      glsm_obj$y_sd
     )
   }
   return(beta_var)

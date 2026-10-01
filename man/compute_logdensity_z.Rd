@@ -4,13 +4,12 @@
 \alias{compute_logdensity_z}
 \title{Computes the log density of the latent variable z}
 \usage{
-compute_logdensity_z(z, z_distribution, gamma)
+compute_logdensity_z(interaction, z, gamma)
 }
 \arguments{
-\item{z}{Latent variable matrix}
+\item{interaction}{String containing the name of the interaction function}
 
-\item{z_distribution}{List containing the information about the distribution
-of z}
+\item{z}{Latent variable matrix}
 
 \item{gamma}{Parameter of the distribution of z}
 }
