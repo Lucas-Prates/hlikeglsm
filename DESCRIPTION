@@ -1,6 +1,6 @@
 Package: hlikeglsm
-Title: Fits the Generalized Latent Space Model using H-Likelihood Theory
-Version: 0.0.0.9000
+Title: H-Likelihood Inference for the Generalized Latent Space Model
+Version: 1.0.0
 Authors@R: 
     person("Lucas", "Prates", , "lprates@usp.com", role = c("aut", "cre"))
 Description: Provides functionality to simulate, fit, and test hypothesis 

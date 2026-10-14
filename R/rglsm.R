@@ -1,4 +1,4 @@
-' Generates a sample from the Latent Space Model
+#' Generates a sample from the Latent Space Model
 #'
 #' @param n_samples Number of vertices
 #' @param intercept Intercept of the linear model
@@ -21,7 +21,7 @@
 #' which case they are sampled as a dim_latent-dimensional spherical normal
 #' distribution with (sigma_z^2 times Identity) variance for the non nre part
 #' and normal with sigma_nre^2 variance for the nre (if selected).
-#' @param x Covariates X used to generate Y. Default value is NULL, in which
+#' @param X Covariates X used to generate Y. Default value is NULL, in which
 #' case they are sampled from a normal(0, 1) distribution.
 #' @param y_sd Standard deviation for Y|X,Z when Y has normal distribution, the
 #' parameter is ignored for the distributions. Default value is 1.
@@ -41,7 +41,7 @@ rglsm = function(
   sigma_z = 1,
   sigma_nre = 1,
   z = NULL,
-  x = NULL,
+  X = NULL,
   y_sd = 1
 ) {
 
@@ -72,8 +72,8 @@ rglsm = function(
     dim_latent = ncol(z)
   }
 
-  if (is.null(x)) {
-    x = sample_from_x(n_samples, length(beta))
+  if (is.null(X)) {
+    X = sample_from_x(n_samples, length(beta))
   }
 
 
@@ -98,7 +98,7 @@ rglsm = function(
     n_samples,
     interaction,
     y_distribution,
-    x,
+    X,
     z,
     intercept,
     beta,
@@ -107,7 +107,7 @@ rglsm = function(
 
   glsm_data = list(
     y = y,
-    x = x,
+    X = X,
     z = z,
     metadata = list(
       n_samples = n_samples,
@@ -160,13 +160,13 @@ sample_from_x = function(
   n_samples,
   dim_beta
 ) {
-  x = array(rnorm(n_samples * n_samples * dim_beta, 0, 1),
+  X = array(rnorm(n_samples * n_samples * dim_beta, 0, 1),
         dim = c(n_samples, n_samples, dim_beta))
   for (k in 1:dim_beta) {
-    x[, , k] = ((x[, , k] + t(x[, , k])) / (sqrt(2)))
-    diag(x[, , k]) = 0
+    X[, , k] = ((X[, , k] + t(X[, , k])) / (sqrt(2)))
+    diag(X[, , k]) = 0
   }
-  return(x)
+  return(X)
 }
 
 ############################## Validation Functions ############################

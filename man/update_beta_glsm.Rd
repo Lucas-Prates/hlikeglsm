@@ -5,8 +5,7 @@
 \title{Updates linear effects beta and the intercept in glsm estimation}
 \usage{
 update_beta_glsm(
-  x,
-  y,
+  vectorized_data,
   y_distribution = y_distribution,
   z_regression_vector,
   initial_beta,
@@ -15,10 +14,6 @@ update_beta_glsm(
 )
 }
 \arguments{
-\item{x}{Covariates data in regression form ( (n * (n - 1) / 2), p) matrix}
-
-\item{y}{Target data in regression form (n * (n - 1) / 2) vector}
-
 \item{z_regression_vector}{Latent variable vector in regression form used as
 offset}
 
@@ -28,6 +23,10 @@ offset}
 optimizer}
 
 \item{link}{Link function}
+
+\item{vectorized_x}{Covariates data in vectorization form ( (n * (n - 1) / 2), p) matrix}
+
+\item{vectorized_y}{Target data in vectorized form (n * (n - 1) / 2) vector}
 }
 \value{
 Information on the update step for beta: if the optimization

@@ -4,7 +4,7 @@
 \name{hlikeglsm-package}
 \alias{hlikeglsm}
 \alias{hlikeglsm-package}
-\title{hlikeglsm: Fits the Generalized Latent Space Model using H-Likelihood Theory}
+\title{hlikeglsm: H-Likelihood Inference for the Generalized Latent Space Model}
 \description{
 Provides functionality to simulate, fit, and test hypothesis in the Generalized Latent Space Model using h-likelihood inference.
 }

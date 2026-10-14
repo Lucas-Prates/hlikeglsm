@@ -84,8 +84,8 @@ Rcpp::List vectorize_xy(
     }
   }
   Rcpp::List output_list;
-  output_list["vectorized_x"] = vectorized_x;
-  output_list["vectorized_y"] = vectorized_y;
+  output_list["x"] = vectorized_x;
+  output_list["y"] = vectorized_y;
   output_list["node_indices_matrix"] = indices_matrix;
   return output_list;
 }

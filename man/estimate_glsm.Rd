@@ -5,29 +5,25 @@
 \title{Estimate glsm parameters}
 \usage{
 estimate_glsm(
-  max_iterations,
-  tolerance,
-  n_samples,
-  x,
+  X,
   y,
-  node_indices_matrix,
-  initial_z,
-  initial_gamma,
-  initial_beta,
-  initial_intercept,
-  initial_hlikelihood,
+  dim_latent,
   y_distribution,
-  link,
   interaction,
-  z_norm_threshold,
-  max_step_norm,
-  n_initializations,
-  current_initialization,
-  initial_y_sd,
+  link,
+  control,
   verbose
 )
 }
 \arguments{
+\item{y}{Target in regression format (n * (n - 1) / 2) binary vector}
+
+\item{y_distribution}{Name of the distribution of Y}
+
+\item{interaction}{String containing the name of the interaction function}
+
+\item{link}{Link function}
+
 \item{max_iterations}{Number of iterations}
 
 \item{tolerance}{Tolerance for an early stop for the optimization algorithm}
@@ -35,26 +31,6 @@ estimate_glsm(
 \item{n_samples}{Number of nodes}
 
 \item{x}{Covariates in regression format (n * (n - 1) / 2, p) matrix}
-
-\item{y}{Target in regression format (n * (n - 1) / 2) binary vector}
-
-\item{node_indices_matrix}{Matrix indices provided by build_regression_data}
-
-\item{initial_z}{Initial value of the latent variables Z}
-
-\item{initial_gamma}{Initial value for gamma}
-
-\item{initial_beta}{Initial value for beta}
-
-\item{initial_intercept}{Initial value for the intercept}
-
-\item{initial_hlikelihood}{Initial value for the h-likelihood}
-
-\item{y_distribution}{Name of the distribution of Y}
-
-\item{link}{Link function}
-
-\item{interaction}{String containing the name of the interaction function}
 
 \item{z_norm_threshold}{Threshold for the norm of latent variables z}
 

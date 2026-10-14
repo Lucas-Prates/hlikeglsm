@@ -13,7 +13,7 @@ update_z_glsm(
   beta,
   intercept,
   y_distribution,
-  z_norm_threshold,
+  control,
   link,
   interaction,
   y_sd
@@ -30,13 +30,13 @@ update_z_glsm(
 
 \item{y_distribution}{String containing the name of the distribution of y}
 
-\item{z_norm_threshold}{Threshold for the norm of latent variables z}
-
 \item{link}{Link function}
 
 \item{interaction}{interaction function}
 
 \item{x_offset}{Offset from the covariates}
+
+\item{z_norm_threshold}{Threshold for the norm of latent variables z}
 }
 \value{
 Information on the update step for Z: if the optimization

@@ -1,0 +1,28 @@
+correct_intercept = function(z, intercept, interaction) {
+  n_samples = nrow(z)
+  dim_latent = ncol(z)
+  if ((interaction == "nre_inner_product") || (interaction == "nre_euclidean")) {
+    mean_nre = mean(z[, 1])
+    mean_z = apply(z[, 2:dim_latent], 2, mean)
+    new_z[, 1] = z[, 1] - mean_nre
+    new_z[, 2:dim_latent] = z[, 2:dim_latent] - rep(mean_z, each = n_samples)
+    if (interaction == "nre_inner_product") {
+      new_intercept = intercept + (2 * mean_nre) + (mean_z %*% mean_z)
+    }
+    if (interaction == "nre_euclidean") {
+      new_intercept = intercept + (2 * mean_nre)
+    }
+  } else if (interaction == "nre") {
+    mean_nre = mean(z)
+    new_z = z - mean_nre
+    new_intercept = intercept + (2 * mean_nre)
+  } else {
+    mean_z = apply(z, 2, mean)
+    new_z = z - rep(mean_z, n_samples)
+    if (interaction == "inner_product") {
+      new_intercept = intercept + (mean_z %*% mean_z)
+    }
+  }
+  corrected_data = list(z = new_z, intercept = new_intercept)
+  return(corrected_data)
+}

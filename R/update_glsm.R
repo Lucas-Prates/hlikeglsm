@@ -21,7 +21,7 @@ update_z_glsm = function(
   beta,
   intercept,
   y_distribution,
-  z_norm_threshold,
+  control,
   link,
   interaction,
   y_sd
@@ -32,6 +32,10 @@ update_z_glsm = function(
 
   z_without_node = z[-node, ]
   z_node_start = z[node, ]
+
+  # the final z node is the start point if the update fails!
+  final_z_node = z_node_start
+
   dim_latent = length(z_node_start)
   if (dim_beta > 0) {
     x_offset = x_node %*% c(intercept, beta)
@@ -82,7 +86,7 @@ update_z_glsm = function(
       y_distribution,
       dim_latent,
       n_samples,
-      z_norm_threshold,
+      control$z_norm_threshold,
       gamma,
       y_sd
     )
@@ -90,14 +94,39 @@ update_z_glsm = function(
     update_info$converged = nlopt_result$converged
     update_info$loglike = -nlopt_result$objective_value
   }
-  update_info$z_node = z_node
+
+  # applies other optimization restrictions to avoid numerical problems
+  update_info$update_flag = FALSE
+  MINIMUM_STEP_SIZE = 1e-4
+  norm_diff = norm(z_node - z_node_start, "2")
+  if (norm_diff > MINIMUM_STEP_SIZE) {
+      delta_z = min(control$max_step_z_norm, norm_diff) * (
+        (z_node - z_node_start) / norm_diff
+    )
+  }
+  z_node = z_node + delta_z
+
+  # if all flags are true, final z node is updated
+  if (update_info$converged) {
+    if (!is.na(update_info$loglike) && (update_info$loglike != Inf)) {
+      if (!any(is.na(z_node))) {
+        final_z_node = z_node
+        if (norm(z_node, "2") < control$z_norm_threshold) {
+          update_info$update_flag = TRUE
+        }
+      }
+    }
+  }
+
+  update_info$z_node = final_z_node
   return(update_info)
 }
 
+
 #' Updates linear effects beta and the intercept in glsm estimation
 #'
-#' @param x Covariates data in regression form ( (n * (n - 1) / 2), p) matrix
-#' @param y Target data in regression form (n * (n - 1) / 2) vector
+#' @param vectorized_x Covariates data in vectorization form ( (n * (n - 1) / 2), p) matrix
+#' @param vectorized_y Target data in vectorized form (n * (n - 1) / 2) vector
 #' @param z_regression_vector Latent variable vector in regression form used as
 #' offset
 #' @param initial_beta Initial value for beta passed for the GLM optimizer
@@ -108,8 +137,7 @@ update_z_glsm = function(
 #' @return Information on the update step for beta: if the optimization
 #' procedure converged, the log-likelihood and the value of the parameter
 update_beta_glsm = function(
-  x,
-  y,
+  vectorized_data,
   y_distribution = y_distribution,
   z_regression_vector,
   initial_beta,
@@ -129,7 +157,7 @@ update_beta_glsm = function(
   }
 
   glm_model = suppressWarnings(stats::glm(
-    y ~ 0 + x + offset(z_regression_vector),
+    vectorized_data$y ~ 0 + vectorized_data$x + offset(z_regression_vector),
     family = family_function(link = link),
     start = c(initial_intercept, initial_beta)
   ))
@@ -142,7 +170,7 @@ update_beta_glsm = function(
   #  start = c(initial_intercept, initial_beta)
   #))
   glm_info$intercept = glm_model$coefficients[1]
-  dim_beta = ncol(x) - 1
+  dim_beta = ncol(vectorized_data$x) - 1
   glm_info$beta = glm_model$coefficients[2:(dim_beta + 1)]
   glm_info$converged = glm_model$converged
   glm_info$loglike = logLik(glm_model)

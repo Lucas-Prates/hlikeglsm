@@ -1,31 +1,26 @@
 #' Initialize glsm parameters
 #'
-#' @param z_initialization An n x d matrix containing initial values of the latent
-#' variable z. The default is NULL, which then uses random initialization
-#' for the models
-#' @param y Adjacency matrix
-#' @param regression_data List containing the x and y regression matrix/vector
+#' @param vectorized_data List containing the x and y vectorized matrix/vector
 #' @param n_samples Number of nodes
 #' @param dim_latent Dimension of the latent space
 #' @param y_distribution String containing the name of the distribution of y
 #' @param link Link function
 #' @param interaction String containing the name of the interaction function
+#' @param control A glsm_control object that contains the optimization settings
 #'
 #' @return Returns a list with initialized values of z, gamma, beta and the
 #' intercept
 initialize_glsm = function(
-  z_initialization,
-  y,
-  regression_data,
+  vectorized_data,
   n_samples,
   dim_latent,
   y_distribution,
   link,
   interaction,
-  z_norm_threshold
+  control
 ) {
-  if (is.character(z_initialization)) {
-    if (z_initialization == "random") {
+  if (is.character(control$z_initialization)) {
+    if (control$z_initialization == "random") {
       gamma = list()
       if ((interaction == "nre_euclidean") || (interaction == "nre_inner_product")) {
         gamma$sd = runif(1, 0.25, 0.5)
@@ -46,7 +41,7 @@ initialize_glsm = function(
       stop("The argument z must be initialized as 'random' or as a matrix")
     }
   } else {
-      z = z_initialization
+      z = control$z_initialization
       gamma = list()
       if ((interaction == "nre_euclidean") || (interaction == "nre_inner_product")) {
         gamma$sd = sd(z[, 2:dim_latent])
@@ -59,13 +54,13 @@ initialize_glsm = function(
   }
   for(i in 1:n_samples) {
     if (dim_latent > 1) {
-      if (norm(z[i, ], "2") > z_norm_threshold) {
-        z[i, ] = 0.99 * z_norm_threshold * z[i, ] / norm(z[i, ], "2")
+      if (norm(z[i, ], "2") > control$z_norm_threshold) {
+        z[i, ] = 0.99 * control$z_norm_threshold * z[i, ] / norm(z[i, ], "2")
       }
     }
     if (dim_latent == 1) {
-      if (norm(z[i ], "2") > z_norm_threshold) {
-        z[i] = 0.99 * z_norm_threshold * z[i] / norm(z[i], "2")
+      if (norm(z[i], "2") > control$z_norm_threshold) {
+        z[i] = 0.99 * control$z_norm_threshold * z[i] / norm(z[i], "2")
       }
 
     }
@@ -77,8 +72,7 @@ initialize_glsm = function(
     z
   )
   update_beta_info = update_beta_glsm(
-    x = regression_data$vectorized_x,
-    y = regression_data$vectorized_y,
+    vectorized_data,
     y_distribution = y_distribution,
     z_regression_vector = z_regression_vector,
     initial_beta = NULL,
@@ -89,29 +83,10 @@ initialize_glsm = function(
   beta = update_beta_info$beta
 
   # intercept / z mean correction
-  dim_latent = ncol(z)
-  if ((interaction == "nre_inner_product") || (interaction == "nre_euclidean")) {
-    mean_nre = mean(z[, 1])
-    mean_z = apply(z[, 2:dim_latent], 2, mean)
-    z[, 1] = z[, 1] - mean_nre
-    z[, 2:dim_latent] = z[, 2:dim_latent] - rep(mean_z, each = n_samples)
-    if (interaction == "nre_inner_product") {
-      intercept = intercept + (2 * mean_nre) + (mean_z %*% mean_z)
-    }
-    if (interaction == "nre_euclidean") {
-      intercept = intercept + (2 * mean_nre)
-    }
-  } else if (interaction == "nre") {
-    mean_nre = mean(z)
-    z = z - mean_nre
-    intercept = intercept + (2 * mean_nre)
-  } else {
-    mean_z = apply(z, 2, mean)
-    z = z - rep(mean_z, n_samples)
-    if (interaction == "inner_product") {
-      intercept = intercept + (mean_z %*% mean_z)
-    }
-  }
+  corrected_data = correct_intercept(z, intercept, interaction)
+  z = corrected_data$z
+  intercept = corrected_data$intercept
+
 
   logdensity_z = compute_logdensity_z(
     interaction,

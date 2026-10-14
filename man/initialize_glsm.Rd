@@ -5,25 +5,17 @@
 \title{Initialize glsm parameters}
 \usage{
 initialize_glsm(
-  z_initialization,
-  y,
-  regression_data,
+  vectorized_data,
   n_samples,
   dim_latent,
   y_distribution,
   link,
   interaction,
-  z_norm_threshold
+  control
 )
 }
 \arguments{
-\item{z_initialization}{An n x d matrix containing initial values of the latent
-variable z. The default is NULL, which then uses random initialization
-for the models}
-
-\item{y}{Adjacency matrix}
-
-\item{regression_data}{List containing the x and y regression matrix/vector}
+\item{vectorized_data}{List containing the x and y vectorized matrix/vector}
 
 \item{n_samples}{Number of nodes}
 
@@ -34,6 +26,8 @@ for the models}
 \item{link}{Link function}
 
 \item{interaction}{String containing the name of the interaction function}
+
+\item{control}{A glsm_control object that contains the optimization settings}
 }
 \value{
 Returns a list with initialized values of z, gamma, beta and the
