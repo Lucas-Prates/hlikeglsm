@@ -132,30 +132,10 @@ estimate_glsm = function(
       last_beta = beta
       beta = updated_beta_info$beta
       intercept = updated_beta_info$intercept
-      # intercept / z mean correction
-      dim_latent = ncol(z)
-      if ((interaction == "nre_inner_product") || (interaction == "nre_euclidean")) {
-        mean_nre = mean(z[, 1])
-        mean_z = apply(z[, 2:dim_latent], 2, mean)
-        z[, 1] = z[, 1] - mean_nre
-        z[, 2:dim_latent] = z[, 2:dim_latent] - rep(mean_z, each = n_samples)
-        if (interaction == "nre_inner_product") {
-          intercept = intercept + (2 * mean_nre) + (mean_z %*% mean_z)
-        }
-        if (interaction == "nre_euclidean") {
-          intercept = intercept + (2 * mean_nre)
-        }
-      } else if (interaction == "nre") {
-        mean_nre = mean(z)
-        z = z - mean_nre
-        intercept = intercept + (2 * mean_nre)
-      } else {
-        mean_z = apply(z, 2, mean)
-        z = z - rep(mean_z, n_samples)
-        if (interaction == "inner_product") {
-          intercept = intercept + (mean_z %*% mean_z)
-        }
-      }
+      corrected_data = correct_intercept(z, intercept, interaction)
+      z = corrected_data$z
+      intercept = corrected_data$intercept
+
       loglike = updated_beta_info$loglike
       last_hlikelihood = hlikelihood
       hlikelihood = loglike + logdensity_z
