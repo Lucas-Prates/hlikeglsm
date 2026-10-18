@@ -42,63 +42,30 @@ update_z_glsm = function(
   } else {
     x_offset = x_node %*% c(intercept, beta)
   }
-  if (interaction == "inner_product") {
-    # does not have intercept by default
-    #glm_model = suppressWarnings(stats::glm(
-    #  y_node ~ 0 + offset(x_offset) + z_without_node,
-    #  family = stats::binomial(link = link),
-    #  start = z_node_start
-    #))
-    if (dim_latent == 1) {
-      z_without_node = matrix(z_without_node, ncol = 1)
-    }
-    if (y_distribution == "bernoulli") {
-      family_function = stats::binomial
-    }
-    if (y_distribution == "poisson") {
-      family_function = stats::poisson
-    }
-    if (y_distribution == "normal") {
-      family_function = stats::gaussian
-    }
 
-    glm_model = suppressWarnings(
-      fastglm::fastglm(
-        y = y_node, offset =  offset(x_offset), x =  z_without_node,
-        family = family_function(link = link),
-        start = z_node_start
-      )
-    )
-
-    update_info$converged = glm_model$converged
-    update_info$loglike = logLik(glm_model)
-    z_node = glm_model$coefficients
-
-
-  } else {
-    if (is.null(y_sd)) {y_sd = 1}
-    nlopt_result = estimate_node_z(
-      node,
-      x_offset,
-      y_node,
-      z,
-      interaction,
-      y_distribution,
-      dim_latent,
-      n_samples,
-      control$z_norm_threshold,
-      gamma,
-      y_sd
-    )
-    z_node = nlopt_result$solution
-    update_info$converged = nlopt_result$converged
-    update_info$loglike = -nlopt_result$objective_value
-  }
+  if (is.null(y_sd)) {y_sd = 1}
+  nlopt_result = estimate_node_z(
+    node,
+    x_offset,
+    y_node,
+    z,
+    interaction,
+    y_distribution,
+    dim_latent,
+    n_samples,
+    control$z_norm_threshold,
+    gamma,
+    y_sd
+  )
+  z_node = nlopt_result$solution
+  update_info$converged = nlopt_result$converged
+  update_info$loglike = -nlopt_result$objective_value
 
   # applies other optimization restrictions to avoid numerical problems
   update_info$update_flag = FALSE
   MINIMUM_STEP_SIZE = 1e-4
   norm_diff = norm(z_node - z_node_start, "2")
+  delta_z = 0
   if (norm_diff > MINIMUM_STEP_SIZE) {
       delta_z = min(control$max_step_z_norm, norm_diff) * (
         (z_node - z_node_start) / norm_diff
@@ -164,11 +131,6 @@ update_beta_glsm = function(
 
   glm_model$model = NULL
   glm_model$y = NULL
-  #glm_model = suppressWarnings(fastglm::fastglm(
-  #  y = Y, x = X, offset = offset(Z_regression_vector),
-  #  family = stats::binomial(link = link),
-  #  start = c(initial_intercept, initial_beta)
-  #))
   glm_info$intercept = glm_model$coefficients[1]
   dim_beta = ncol(vectorized_data$x) - 1
   glm_info$beta = glm_model$coefficients[2:(dim_beta + 1)]

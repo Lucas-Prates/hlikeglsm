@@ -223,7 +223,7 @@ estimate_glsm = function(
   # Compute variance-covariance matrix
   y_sd = 0
   if (y_distribution == "normal") {
-    y_sd = glsm_object$y_sd
+    y_sd = glsm_info$y_sd
   }
 
   glsm_info$beta_var = compute_beta_var(
