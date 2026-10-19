@@ -1,4 +1,3 @@
-
 compute_beta_var = function(
   x,
   z,
@@ -66,43 +65,5 @@ compute_beta_var = function(
       return()
     }
   )
-  return(beta_var)
-}
-
-#' Computes the variance for the beta parameters in the Latent
-#' Space Model
-#'
-#' @param glsm_obj Computes the edges probabilities from a fitted LSM
-#' @param x The covariate array matrix used to fit the model
-#'
-#' @return A p x p variance-covariance matrix of the estimator for beta
-#'
-#' @export
-get_glsm_variance = function(
-  glsm_obj,
-  x = NULL
-) {
-  if (!is(glsm_obj, "lsm")) {
-    stop("Object must be a member of the 'lsm' class!")
-  }
-  # if (!is.null(glsm_obj$beta_var)) {
-  #   beta_var = glsm_obj$beta_var
-  # }
-  else {
-    if (is.null(x)) {
-      stop("Covariates array 'x' cannot be NULL when the glsm variance is null!")
-    }
-    metadata = glsm_obj$metadata
-    beta_var = compute_beta_var(
-      x,
-      glsm_obj$z,
-      glsm_obj$intercept,
-      glsm_obj$beta,
-      glsm_obj$gamma,
-      metadata$y_distribution,
-      metadata$interaction,
-      glsm_obj$y_sd
-    )
-  }
   return(beta_var)
 }
