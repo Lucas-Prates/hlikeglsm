@@ -5,9 +5,9 @@
 \title{Generates a sample from the Latent Space Model}
 \usage{
 rglsm(
-  n_samples = 100L,
-  intercept = 0,
-  beta = 1,
+  n_nodes = 100L,
+  coefficients = c(0, 1),
+  intercept = TRUE,
   y_distribution = "bernoulli",
   interaction = "inner_product",
   dim_latent = 2,
@@ -19,12 +19,9 @@ rglsm(
 )
 }
 \arguments{
-\item{n_samples}{Number of vertices}
+\item{n_nodes}{Number of nodes}
 
 \item{intercept}{Intercept of the linear model}
-
-\item{beta}{Regression linear coefficients multiplying covariate array X.
-The dimension must match the third dimension of array X.}
 
 \item{y_distribution}{Name of the distribution of Y
 Available distributions for Y: c("bernoulli", "poisson", "normal").}
@@ -54,6 +51,9 @@ case they are sampled from a normal(0, 1) distribution.}
 
 \item{y_sd}{Standard deviation for Y|X,Z when Y has normal distribution, the
 parameter is ignored for the distributions. Default value is 1.}
+
+\item{beta}{Regression linear coefficients multiplying covariate array X.
+The dimension must match the third dimension of array X.}
 }
 \value{
 A glsm_data object that containing all information about the latent

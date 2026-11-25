@@ -115,7 +115,7 @@ summary.glsm = function(
     )
   )
   ### print general info
-  cat("  sample size:", glsm_obj$metadata$n_samples, "\n")
+  cat("  sample size:", glsm_obj$metadata$n_nodes, "\n")
   cat("  dim latent:", glsm_obj$metadata$dim_latent, "\n")
   cat("  link:", glsm_obj$metadata$link, "\n")
   cat("  interaction:", glsm_obj$metadata$interaction, "\n")

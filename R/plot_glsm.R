@@ -10,8 +10,8 @@ plot.glsm = function(
   number_of_repetitions = 20,
   density = NULL
 ) {
-  n_samples = x$metadata$n_samples
-  n_pairs = (n_samples * (n_samples - 1)) / 2
+  n_nodes = x$metadata$n_nodes
+  n_pairs = (n_nodes * (n_nodes - 1)) / 2
   # save user settings
   user_mfrow = par()$mfrow
   if (what != "all") {
@@ -27,13 +27,13 @@ plot.glsm = function(
       number_of_repetitions
     )
   }
-  vectorized_data = vectorize_y(n_samples, y);
+  vectorized_data = vectorize_y(n_nodes, y);
   fitted_values = fitted_glsm_vectorized(
     X,
     x$z,
     x$metadata$y_distribution,
     x$metadata$interaction,
-    n_samples,
+    n_nodes,
     x$beta,
     x$intercept
   )
@@ -72,7 +72,7 @@ plot.glsm = function(
   if ((what == "all") || (what == "fitted")) {
     density_flag = density
     if (is.null(density_flag)) {density_flag = FALSE} # avoids NULL logical comparison
-    if ((density_flag) || ((is.null(density) && (n_samples >= 200)))) {
+    if ((density_flag) || ((is.null(density) && (n_nodes >= 200)))) {
       smooth_palette = hcl.colors(30, palette = "Viridis")
       smoothScatter(
         fitted_values[finite_flag],
@@ -105,7 +105,7 @@ get_quantile_residuals = function(
   fitted_values,
   vectorized_y
 ) {
-  n_samples = glsm_obj$metadata$n_samples
+  n_nodes = glsm_obj$metadata$n_nodes
   n_pairs = length(fitted_values)
   if (glsm_obj$metadata$y_distribution == "normal") {
     quantile_residuals = (vectorized_y - fitted_values) / glsm_obj$y_sd
@@ -133,8 +133,8 @@ create_confidence_band = function(
   confidence_level,
   number_of_repetitions
 ) {
-  n_samples = glsm_obj$metadata$n_samples
-  quantiles_matrix = matrix(NA, nrow = number_of_repetitions, ncol = (n_samples * (n_samples - 1)) / 2 )
+  n_nodes = glsm_obj$metadata$n_nodes
+  quantiles_matrix = matrix(NA, nrow = number_of_repetitions, ncol = (n_nodes * (n_nodes - 1)) / 2 )
   if (glsm_obj$metadata$interaction != "nre") {
     if (glsm_obj$metadata$interaction %in% c("nre_euclidean", "nre_inner_product")) {
       dim_without_nre = glsm_obj$metadata$dim_latent - 1
@@ -155,7 +155,7 @@ create_confidence_band = function(
       try(
         {
           sim_data = rglsm(
-            n_samples = n_samples,
+            n_nodes = n_nodes,
             intercept = glsm_obj$intercept,
             beta = glsm_obj$beta,
             y_distribution = glsm_obj$metadata$y_distribution,
@@ -178,13 +178,13 @@ create_confidence_band = function(
       )
     }
     # quantiles for residuals
-    sim_data_vectorized_data = vectorize_y(n_samples, sim_data$y)
+    sim_data_vectorized_data = vectorize_y(n_nodes, sim_data$y)
     fitted_values_sim = fitted_glsm_vectorized(
       X,
       sim_glsm$z,
       sim_glsm$metadata$y_distribution,
       sim_glsm$metadata$interaction,
-      sim_glsm$metadata$n_samples,
+      sim_glsm$metadata$n_nodes,
       sim_glsm$beta,
       sim_glsm$intercept
     )

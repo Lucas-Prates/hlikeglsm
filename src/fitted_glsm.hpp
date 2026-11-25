@@ -8,7 +8,7 @@ Rcpp::NumericMatrix fitted_glsm(
   const Rcpp::NumericMatrix& z,
   const std::string& y_distribution,
   const std::string& interaction_name,
-  const int& n_samples,
+  const int& n_nodes,
   const Rcpp::NumericVector& beta,
   const double& intercept
 );
@@ -20,7 +20,7 @@ Rcpp::NumericVector predict_glsm_vectorized(
   const Rcpp::NumericMatrix& z,
   const std::string& y_distribution,
   const std::string& interaction_name,
-  const int& n_samples,
+  const int& n_nodes,
   const Rcpp::NumericVector& beta,
   const double& intercept
 );

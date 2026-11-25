@@ -7,6 +7,7 @@
 glsm(
   y,
   X,
+  intercept = TRUE,
   covariates_names = NULL,
   y_distribution = "bernoulli",
   dim_latent = 2,

@@ -1,7 +1,7 @@
 #' Initialize glsm parameters
 #'
 #' @param vectorized_data List containing the x and y vectorized matrix/vector
-#' @param n_samples Number of nodes
+#' @param n_nodes Number of nodes
 #' @param dim_latent Dimension of the latent space
 #' @param y_distribution String containing the name of the distribution of y
 #' @param link Link function
@@ -12,7 +12,8 @@
 #' intercept
 initialize_glsm = function(
   vectorized_data,
-  n_samples,
+  n_nodes,
+  intercept_flag,
   dim_latent,
   y_distribution,
   link,
@@ -31,7 +32,7 @@ initialize_glsm = function(
         gamma$sd = rgamma(1, 0.25, 0.5)
       }
       z = sample_from_z(
-        n_samples,
+        n_nodes,
         dim_latent,
         interaction,
         gamma$sd,
@@ -52,7 +53,7 @@ initialize_glsm = function(
         gamma$sd = sd(z)
       }
   }
-  for(i in 1:n_samples) {
+  for(i in 1:n_nodes) {
     if (dim_latent > 1) {
       if (norm(z[i, ], "2") > control$z_norm_threshold) {
         z[i, ] = 0.99 * control$z_norm_threshold * z[i, ] / norm(z[i, ], "2")
@@ -67,40 +68,42 @@ initialize_glsm = function(
   }
 
   z_regression_vector = vectorize_z(
-    n_samples,
+    n_nodes,
     interaction,
     z
   )
-  update_beta_info = update_beta_glsm(
+
+  update_coefficients_info = update_coefficients_glsm(
     vectorized_data,
     y_distribution = y_distribution,
     z_regression_vector = z_regression_vector,
-    initial_beta = NULL,
-    initial_intercept = NULL,
+    initial_coefficients = NULL,
     link = link
   )
-  intercept = update_beta_info$intercept
-  beta = update_beta_info$beta
+  coefficients = update_coefficients_info$coefficients
 
   # intercept / z mean correction
-  corrected_data = correct_intercept(z, intercept, interaction)
+  corrected_data = correct_intercept(z, coefficients, intercept_flag, interaction)
   z = corrected_data$z
-  intercept = corrected_data$intercept
-
+  if (intercept_flag) {
+    coefficients[1] = correct_intercept$intercept
+  }
 
   logdensity_z = compute_logdensity_z(
     interaction,
     z,
     gamma
   )
-  loglike = update_beta_info$loglike
+
+  loglike = update_coefficients_info$loglike
+  y_sd = update_coefficients_info$y_sd
+
+
   hlikelihood = loglike + logdensity_z
-  y_sd = update_beta_info$y_sd
   initialization_data = list(
     z = z,
     gamma = gamma,
-    intercept = intercept,
-    beta = beta,
+    coefficients = coefficients,
     hlikelihood = hlikelihood,
     y_sd = y_sd
   )

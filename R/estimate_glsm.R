@@ -1,10 +1,7 @@
 #' Estimate glsm parameters
 #'
-#' @param max_iterations Number of iterations
-#' @param tolerance Tolerance for an early stop for the optimization algorithm
-#' @param n_samples Number of nodes
-#' @param x Covariates in regression format (n * (n - 1) / 2, p) matrix
 #' @param y Target in regression format (n * (n - 1) / 2) binary vector
+#' @param x Covariates in regression format (n * (n - 1) / 2, p) matrix
 #' @param y_distribution Name of the distribution of Y
 #' @param link Link function
 #' @param interaction String containing the name of the interaction function
@@ -18,8 +15,9 @@
 #' @return Returns a list containing estimated values for the parameters and
 #' for the latent variables
 estimate_glsm = function(
-  X,
   y,
+  X,
+  intercept,
   dim_latent,
   y_distribution,
   interaction,
@@ -28,11 +26,10 @@ estimate_glsm = function(
   verbose
 ) {
 
-  dim_beta = dim(X)[3]
-  n_samples = nrow(y)
+  n_nodes = nrow(y)
 
   vectorized_data = vectorize_xy(
-    n_samples,
+    n_nodes,
     X,
     y
   )
@@ -45,7 +42,7 @@ estimate_glsm = function(
     if ((control$z_initialization == "random") || (initialization_number == 1)) {
       initialization_data = initialize_glsm(
         vectorized_data = vectorized_data,
-        n_samples = n_samples,
+        n_nodes = n_nodes,
         dim_latent = dim_latent,
         y_distribution = y_distribution,
         link = link,
@@ -55,8 +52,7 @@ estimate_glsm = function(
     }
     z = initialization_data$z
     gamma = initialization_data$gamma
-    beta = initialization_data$beta
-    intercept = initialization_data$intercept
+    coefficients = initialization_data$coefficients
     hlikelihood = initialization_data$hlikelihood
     hlikelihood_per_iteration = numeric(control$max_iterations)
     stop_condition = NULL
@@ -64,7 +60,7 @@ estimate_glsm = function(
 
     for (iteration_number in 1:control$max_iterations) {
       ### estimate z
-      node_order = sample(1:n_samples)
+      node_order = sample(1:n_nodes)
       for (node in node_order) {
         old_node_z = z[node, ]
         x_node = vectorized_data$x[vectorized_data$node_indices_matrix[node, ], ]
@@ -97,7 +93,7 @@ estimate_glsm = function(
             z_regression_vector,
             z,
             node,
-            n_samples,
+            n_nodes,
             interaction
           )
         }
@@ -114,52 +110,50 @@ estimate_glsm = function(
 
       if (iteration_number == 1) {
         z_regression_vector = vectorize_z(
-          n_samples,
+          n_nodes,
           interaction,
           z
         )
       }
 
-      ### estimate beta
-      updated_beta_info = update_beta_glsm(
+      ### estimate coefficients
+      updated_coefficients_info = update_coefficients_glsm(
         vectorized_data,
         y_distribution = y_distribution,
         z_regression_vector = z_regression_vector,
-        initial_beta = beta,
-        initial_intercept = intercept,
+        coefficients,
         link = link
       )
-      last_beta = beta
-      beta = updated_beta_info$beta
-      intercept = updated_beta_info$intercept
+      last_coefficients = coefficients
+      coefficients = updated_coefficients_info$coefficients
       corrected_data = correct_intercept(z, intercept, interaction)
       z = corrected_data$z
       intercept = corrected_data$intercept
 
-      loglike = updated_beta_info$loglike
+      loglike = updated_coefficients_info$loglike
       last_hlikelihood = hlikelihood
       hlikelihood = loglike + logdensity_z
       hlikelihood_per_iteration[iteration_number] = as.numeric(hlikelihood)
       if (y_distribution == "normal") {
-        y_sd = updated_beta_info$y_sd
+        y_sd = updated_coefficients_info$y_sd
       }
       ###
 
       ### Check early stop conditions
-      beta_norm_diff = norm(beta - last_beta, "2") / norm(beta, "2")
+      coef_norm_diff = norm(coefficients - last_coefficients, "2") / norm(coefficients, "2")
       hlike_norm_diff = abs(hlikelihood - last_hlikelihood) / abs(hlikelihood)
 
       if (is.na(hlike_norm_diff)) {
         hlikelihood = last_hlikelihood
-        beta = last_beta
+        coefficients = last_coefficients
         stop_condition = "NaN hlikelihood update"
         break
       }
 
-      if (is.na(beta_norm_diff)) {
+      if (is.na(coef_norm_diff)) {
         hlikelihood = last_hlikelihood
-        beta = last_beta
-        stop_condition = "NaN beta update"
+        coefficients = last_coefficients
+        stop_condition = "NaN coefficients update"
         break
       }
 
@@ -168,8 +162,8 @@ estimate_glsm = function(
         break
       }
 
-      if (beta_norm_diff < control$tolerance) {
-        stop_condition = "Beta tolerance reached"
+      if (coef_norm_diff < control$tolerance) {
+        stop_condition = "Coefficient tolerance reached"
         break
       }
 
@@ -226,8 +220,8 @@ estimate_glsm = function(
     y_sd = glsm_info$y_sd
   }
 
-  glsm_info$beta_var = compute_beta_var(
-    x = X,
+  glsm_info$vcov = compute_beta_var(
+    X = X,
     z = glsm_info$z,
     intercept = glsm_info$intercept,
     beta = glsm_info$beta,

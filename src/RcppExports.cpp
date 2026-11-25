@@ -11,8 +11,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // fitted_glsm
-Rcpp::NumericMatrix fitted_glsm(const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const std::string& y_distribution, const std::string& interaction_name, const int& n_samples, const Rcpp::NumericVector& beta, const double& intercept);
-RcppExport SEXP _hlikeglsm_fitted_glsm(SEXP xSEXP, SEXP zSEXP, SEXP y_distributionSEXP, SEXP interaction_nameSEXP, SEXP n_samplesSEXP, SEXP betaSEXP, SEXP interceptSEXP) {
+Rcpp::NumericMatrix fitted_glsm(const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const std::string& y_distribution, const std::string& interaction_name, const int& n_nodes, const Rcpp::NumericVector& beta, const double& intercept);
+RcppExport SEXP _hlikeglsm_fitted_glsm(SEXP xSEXP, SEXP zSEXP, SEXP y_distributionSEXP, SEXP interaction_nameSEXP, SEXP n_nodesSEXP, SEXP betaSEXP, SEXP interceptSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -20,16 +20,16 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type y_distribution(y_distributionSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type interaction_name(interaction_nameSEXP);
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type beta(betaSEXP);
     Rcpp::traits::input_parameter< const double& >::type intercept(interceptSEXP);
-    rcpp_result_gen = Rcpp::wrap(fitted_glsm(x, z, y_distribution, interaction_name, n_samples, beta, intercept));
+    rcpp_result_gen = Rcpp::wrap(fitted_glsm(x, z, y_distribution, interaction_name, n_nodes, beta, intercept));
     return rcpp_result_gen;
 END_RCPP
 }
 // fitted_glsm_vectorized
-Rcpp::NumericVector fitted_glsm_vectorized(const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const std::string& y_distribution, const std::string& interaction_name, const int& n_samples, const Rcpp::NumericVector& beta, const double& intercept);
-RcppExport SEXP _hlikeglsm_fitted_glsm_vectorized(SEXP xSEXP, SEXP zSEXP, SEXP y_distributionSEXP, SEXP interaction_nameSEXP, SEXP n_samplesSEXP, SEXP betaSEXP, SEXP interceptSEXP) {
+Rcpp::NumericVector fitted_glsm_vectorized(const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const std::string& y_distribution, const std::string& interaction_name, const int& n_nodes, const Rcpp::NumericVector& beta, const double& intercept);
+RcppExport SEXP _hlikeglsm_fitted_glsm_vectorized(SEXP xSEXP, SEXP zSEXP, SEXP y_distributionSEXP, SEXP interaction_nameSEXP, SEXP n_nodesSEXP, SEXP betaSEXP, SEXP interceptSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -37,20 +37,20 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type y_distribution(y_distributionSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type interaction_name(interaction_nameSEXP);
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type beta(betaSEXP);
     Rcpp::traits::input_parameter< const double& >::type intercept(interceptSEXP);
-    rcpp_result_gen = Rcpp::wrap(fitted_glsm_vectorized(x, z, y_distribution, interaction_name, n_samples, beta, intercept));
+    rcpp_result_gen = Rcpp::wrap(fitted_glsm_vectorized(x, z, y_distribution, interaction_name, n_nodes, beta, intercept));
     return rcpp_result_gen;
 END_RCPP
 }
 // compute_weights
-Rcpp::NumericVector compute_weights(const int& n_samples, const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const double& intercept, const Rcpp::NumericVector& beta, const std::string& interaction, const std::string& y_distribution, const double& y_sd);
-RcppExport SEXP _hlikeglsm_compute_weights(SEXP n_samplesSEXP, SEXP xSEXP, SEXP zSEXP, SEXP interceptSEXP, SEXP betaSEXP, SEXP interactionSEXP, SEXP y_distributionSEXP, SEXP y_sdSEXP) {
+Rcpp::NumericVector compute_weights(const int& n_nodes, const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const double& intercept, const Rcpp::NumericVector& beta, const std::string& interaction, const std::string& y_distribution, const double& y_sd);
+RcppExport SEXP _hlikeglsm_compute_weights(SEXP n_nodesSEXP, SEXP xSEXP, SEXP zSEXP, SEXP interceptSEXP, SEXP betaSEXP, SEXP interactionSEXP, SEXP y_distributionSEXP, SEXP y_sdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type x(xSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
     Rcpp::traits::input_parameter< const double& >::type intercept(interceptSEXP);
@@ -58,75 +58,74 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const std::string& >::type interaction(interactionSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type y_distribution(y_distributionSEXP);
     Rcpp::traits::input_parameter< const double& >::type y_sd(y_sdSEXP);
-    rcpp_result_gen = Rcpp::wrap(compute_weights(n_samples, x, z, intercept, beta, interaction, y_distribution, y_sd));
+    rcpp_result_gen = Rcpp::wrap(compute_weights(n_nodes, x, z, intercept, beta, interaction, y_distribution, y_sd));
     return rcpp_result_gen;
 END_RCPP
 }
 // compute_ibb
-Rcpp::NumericMatrix compute_ibb(const int& n_samples, const Rcpp::NumericVector& x, const Rcpp::NumericVector& weights);
-RcppExport SEXP _hlikeglsm_compute_ibb(SEXP n_samplesSEXP, SEXP xSEXP, SEXP weightsSEXP) {
+Rcpp::NumericMatrix compute_ibb(const int& n_nodes, const Rcpp::NumericVector& x, const Rcpp::NumericVector& weights);
+RcppExport SEXP _hlikeglsm_compute_ibb(SEXP n_nodesSEXP, SEXP xSEXP, SEXP weightsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type x(xSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type weights(weightsSEXP);
-    rcpp_result_gen = Rcpp::wrap(compute_ibb(n_samples, x, weights));
+    rcpp_result_gen = Rcpp::wrap(compute_ibb(n_nodes, x, weights));
     return rcpp_result_gen;
 END_RCPP
 }
 // compute_ibz
-Rcpp::NumericMatrix compute_ibz(const int& n_samples, const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const Rcpp::NumericVector& weights, const std::string interaction);
-RcppExport SEXP _hlikeglsm_compute_ibz(SEXP n_samplesSEXP, SEXP xSEXP, SEXP zSEXP, SEXP weightsSEXP, SEXP interactionSEXP) {
+Rcpp::NumericMatrix compute_ibz(const int& n_nodes, const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const Rcpp::NumericVector& weights, const std::string interaction);
+RcppExport SEXP _hlikeglsm_compute_ibz(SEXP n_nodesSEXP, SEXP xSEXP, SEXP zSEXP, SEXP weightsSEXP, SEXP interactionSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type x(xSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type weights(weightsSEXP);
     Rcpp::traits::input_parameter< const std::string >::type interaction(interactionSEXP);
-    rcpp_result_gen = Rcpp::wrap(compute_ibz(n_samples, x, z, weights, interaction));
+    rcpp_result_gen = Rcpp::wrap(compute_ibz(n_nodes, x, z, weights, interaction));
     return rcpp_result_gen;
 END_RCPP
 }
 // compute_izz
-Rcpp::NumericMatrix compute_izz(const int& n_samples, const Rcpp::NumericMatrix& z, const Rcpp::NumericVector& weights, const std::string interaction, const double& sigma_z, const double& sigma_nre);
-RcppExport SEXP _hlikeglsm_compute_izz(SEXP n_samplesSEXP, SEXP zSEXP, SEXP weightsSEXP, SEXP interactionSEXP, SEXP sigma_zSEXP, SEXP sigma_nreSEXP) {
+Rcpp::NumericMatrix compute_izz(const int& n_nodes, const Rcpp::NumericMatrix& z, const Rcpp::NumericVector& weights, const std::string interaction, const double& sigma_z, const double& sigma_nre);
+RcppExport SEXP _hlikeglsm_compute_izz(SEXP n_nodesSEXP, SEXP zSEXP, SEXP weightsSEXP, SEXP interactionSEXP, SEXP sigma_zSEXP, SEXP sigma_nreSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type weights(weightsSEXP);
     Rcpp::traits::input_parameter< const std::string >::type interaction(interactionSEXP);
     Rcpp::traits::input_parameter< const double& >::type sigma_z(sigma_zSEXP);
     Rcpp::traits::input_parameter< const double& >::type sigma_nre(sigma_nreSEXP);
-    rcpp_result_gen = Rcpp::wrap(compute_izz(n_samples, z, weights, interaction, sigma_z, sigma_nre));
+    rcpp_result_gen = Rcpp::wrap(compute_izz(n_nodes, z, weights, interaction, sigma_z, sigma_nre));
     return rcpp_result_gen;
 END_RCPP
 }
 // sample_glsm_y
-Rcpp::NumericMatrix sample_glsm_y(const int& n_samples, const std::string& interaction, const std::string& y_distribution, const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const double& intercept, const Rcpp::NumericVector& beta, const Rcpp::NumericVector& aux);
-RcppExport SEXP _hlikeglsm_sample_glsm_y(SEXP n_samplesSEXP, SEXP interactionSEXP, SEXP y_distributionSEXP, SEXP xSEXP, SEXP zSEXP, SEXP interceptSEXP, SEXP betaSEXP, SEXP auxSEXP) {
+Rcpp::NumericMatrix sample_glsm_y(const int& n_nodes, const std::string& interaction, const std::string& y_distribution, const Rcpp::Nullable<Rcpp::NumericVector>& X__, const Rcpp::NumericMatrix& z, const Rcpp::Nullable<Rcpp::NumericVector>& coefficients__, const Rcpp::NumericVector& aux);
+RcppExport SEXP _hlikeglsm_sample_glsm_y(SEXP n_nodesSEXP, SEXP interactionSEXP, SEXP y_distributionSEXP, SEXP X__SEXP, SEXP zSEXP, SEXP coefficients__SEXP, SEXP auxSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type interaction(interactionSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type y_distribution(y_distributionSEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::Nullable<Rcpp::NumericVector>& >::type X__(X__SEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
-    Rcpp::traits::input_parameter< const double& >::type intercept(interceptSEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type beta(betaSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::Nullable<Rcpp::NumericVector>& >::type coefficients__(coefficients__SEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type aux(auxSEXP);
-    rcpp_result_gen = Rcpp::wrap(sample_glsm_y(n_samples, interaction, y_distribution, x, z, intercept, beta, aux));
+    rcpp_result_gen = Rcpp::wrap(sample_glsm_y(n_nodes, interaction, y_distribution, X__, z, coefficients__, aux));
     return rcpp_result_gen;
 END_RCPP
 }
 // estimate_node_z
-Rcpp::List estimate_node_z(const int& node, const Rcpp::NumericVector& x_offset, const Rcpp::NumericVector& node_y, Rcpp::NumericMatrix& z, const std::string& interaction, const std::string& y_distribution, const int& dim, const int& n_samples, const double& bound, const Rcpp::List& gamma, const double& y_sd);
-RcppExport SEXP _hlikeglsm_estimate_node_z(SEXP nodeSEXP, SEXP x_offsetSEXP, SEXP node_ySEXP, SEXP zSEXP, SEXP interactionSEXP, SEXP y_distributionSEXP, SEXP dimSEXP, SEXP n_samplesSEXP, SEXP boundSEXP, SEXP gammaSEXP, SEXP y_sdSEXP) {
+Rcpp::List estimate_node_z(const int& node, const Rcpp::NumericVector& x_offset, const Rcpp::NumericVector& node_y, Rcpp::NumericMatrix& z, const std::string& interaction, const std::string& y_distribution, const int& dim, const int& n_nodes, const double& bound, const Rcpp::List& gamma, const double& y_sd);
+RcppExport SEXP _hlikeglsm_estimate_node_z(SEXP nodeSEXP, SEXP x_offsetSEXP, SEXP node_ySEXP, SEXP zSEXP, SEXP interactionSEXP, SEXP y_distributionSEXP, SEXP dimSEXP, SEXP n_nodesSEXP, SEXP boundSEXP, SEXP gammaSEXP, SEXP y_sdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -137,63 +136,63 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const std::string& >::type interaction(interactionSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type y_distribution(y_distributionSEXP);
     Rcpp::traits::input_parameter< const int& >::type dim(dimSEXP);
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const double& >::type bound(boundSEXP);
     Rcpp::traits::input_parameter< const Rcpp::List& >::type gamma(gammaSEXP);
     Rcpp::traits::input_parameter< const double& >::type y_sd(y_sdSEXP);
-    rcpp_result_gen = Rcpp::wrap(estimate_node_z(node, x_offset, node_y, z, interaction, y_distribution, dim, n_samples, bound, gamma, y_sd));
+    rcpp_result_gen = Rcpp::wrap(estimate_node_z(node, x_offset, node_y, z, interaction, y_distribution, dim, n_nodes, bound, gamma, y_sd));
     return rcpp_result_gen;
 END_RCPP
 }
 // vectorize_z
-Rcpp::NumericVector vectorize_z(const int& n_samples, const std::string& interaction_name, const Rcpp::NumericMatrix& z);
-RcppExport SEXP _hlikeglsm_vectorize_z(SEXP n_samplesSEXP, SEXP interaction_nameSEXP, SEXP zSEXP) {
+Rcpp::NumericVector vectorize_z(const int& n_nodes, const std::string& interaction_name, const Rcpp::NumericMatrix& z);
+RcppExport SEXP _hlikeglsm_vectorize_z(SEXP n_nodesSEXP, SEXP interaction_nameSEXP, SEXP zSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type interaction_name(interaction_nameSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
-    rcpp_result_gen = Rcpp::wrap(vectorize_z(n_samples, interaction_name, z));
+    rcpp_result_gen = Rcpp::wrap(vectorize_z(n_nodes, interaction_name, z));
     return rcpp_result_gen;
 END_RCPP
 }
 // update_vectorized_z
-void update_vectorized_z(Rcpp::NumericVector& vectorized_z, const Rcpp::NumericMatrix& z, const int& node, const int& n_samples, const std::string& interaction_name);
-RcppExport SEXP _hlikeglsm_update_vectorized_z(SEXP vectorized_zSEXP, SEXP zSEXP, SEXP nodeSEXP, SEXP n_samplesSEXP, SEXP interaction_nameSEXP) {
+void update_vectorized_z(Rcpp::NumericVector& vectorized_z, const Rcpp::NumericMatrix& z, const int& node, const int& n_nodes, const std::string& interaction_name);
+RcppExport SEXP _hlikeglsm_update_vectorized_z(SEXP vectorized_zSEXP, SEXP zSEXP, SEXP nodeSEXP, SEXP n_nodesSEXP, SEXP interaction_nameSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< Rcpp::NumericVector& >::type vectorized_z(vectorized_zSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
     Rcpp::traits::input_parameter< const int& >::type node(nodeSEXP);
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type interaction_name(interaction_nameSEXP);
-    update_vectorized_z(vectorized_z, z, node, n_samples, interaction_name);
+    update_vectorized_z(vectorized_z, z, node, n_nodes, interaction_name);
     return R_NilValue;
 END_RCPP
 }
 // vectorize_xy
-Rcpp::List vectorize_xy(const int& n_samples, const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& y);
-RcppExport SEXP _hlikeglsm_vectorize_xy(SEXP n_samplesSEXP, SEXP xSEXP, SEXP ySEXP) {
+Rcpp::List vectorize_xy(const int& n_nodes, const Rcpp::Nullable<Rcpp::NumericVector>& X__, const Rcpp::NumericMatrix& y);
+RcppExport SEXP _hlikeglsm_vectorize_xy(SEXP n_nodesSEXP, SEXP X__SEXP, SEXP ySEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type x(xSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::Nullable<Rcpp::NumericVector>& >::type X__(X__SEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type y(ySEXP);
-    rcpp_result_gen = Rcpp::wrap(vectorize_xy(n_samples, x, y));
+    rcpp_result_gen = Rcpp::wrap(vectorize_xy(n_nodes, X__, y));
     return rcpp_result_gen;
 END_RCPP
 }
 // vectorize_y
-Rcpp::List vectorize_y(const int& n_samples, const Rcpp::NumericMatrix& y);
-RcppExport SEXP _hlikeglsm_vectorize_y(SEXP n_samplesSEXP, SEXP ySEXP) {
+Rcpp::List vectorize_y(const int& n_nodes, const Rcpp::NumericMatrix& y);
+RcppExport SEXP _hlikeglsm_vectorize_y(SEXP n_nodesSEXP, SEXP ySEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const int& >::type n_samples(n_samplesSEXP);
+    Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type y(ySEXP);
-    rcpp_result_gen = Rcpp::wrap(vectorize_y(n_samples, y));
+    rcpp_result_gen = Rcpp::wrap(vectorize_y(n_nodes, y));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -205,7 +204,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_hlikeglsm_compute_ibb", (DL_FUNC) &_hlikeglsm_compute_ibb, 3},
     {"_hlikeglsm_compute_ibz", (DL_FUNC) &_hlikeglsm_compute_ibz, 5},
     {"_hlikeglsm_compute_izz", (DL_FUNC) &_hlikeglsm_compute_izz, 6},
-    {"_hlikeglsm_sample_glsm_y", (DL_FUNC) &_hlikeglsm_sample_glsm_y, 8},
+    {"_hlikeglsm_sample_glsm_y", (DL_FUNC) &_hlikeglsm_sample_glsm_y, 7},
     {"_hlikeglsm_estimate_node_z", (DL_FUNC) &_hlikeglsm_estimate_node_z, 11},
     {"_hlikeglsm_vectorize_z", (DL_FUNC) &_hlikeglsm_vectorize_z, 3},
     {"_hlikeglsm_update_vectorized_z", (DL_FUNC) &_hlikeglsm_update_vectorized_z, 5},

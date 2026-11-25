@@ -1,5 +1,5 @@
 compute_beta_var = function(
-  x,
+  X,
   z,
   intercept,
   beta,
@@ -9,7 +9,7 @@ compute_beta_var = function(
   y_sd = NULL
 ) {
   dim_beta = length(beta)
-  n_samples = nrow(z)
+  n_nodes = nrow(z)
   beta_var = NULL
 
   # if a sd is NULL, we replace by a decoy numeric value for c++ compatibility
@@ -25,7 +25,7 @@ compute_beta_var = function(
 
   if (is.null(y_sd)) {y_sd = 1;}
   weights = compute_weights (
-    n_samples,
+    n_nodes,
     x,
     z,
     intercept,
@@ -35,19 +35,19 @@ compute_beta_var = function(
     y_sd
   )
   i_bb = compute_ibb(
-    n_samples,
+    n_nodes,
     x,
     weights
   )
   i_bz = compute_ibz(
-    n_samples,
+    n_nodes,
     x,
     z,
     weights,
     interaction
   )
   i_zz = compute_izz(
-    n_samples,
+    n_nodes,
     z,
     weights,
     interaction,

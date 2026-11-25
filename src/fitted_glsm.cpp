@@ -8,23 +8,23 @@ Rcpp::NumericMatrix fitted_glsm(
     const Rcpp::NumericMatrix& z,
     const std::string& y_distribution,
     const std::string& interaction_name,
-    const int& n_samples,
+    const int& n_nodes,
     const Rcpp::NumericVector& beta,
     const double& intercept
 ) {
   Rcpp::IntegerVector dim_x = x.attr("dim");
-  const int n_samples_squared = n_samples * n_samples;
+  const int n_nodes_squared = n_nodes * n_nodes;
   const int dim = dim_x[2];
 
-  Rcpp::NumericMatrix fitted(n_samples, n_samples);
+  Rcpp::NumericMatrix fitted(n_nodes, n_nodes);
   InteractionFunction interaction = create_interaction_function(interaction_name);
 
   double param;
-  for (int i = 0; i < n_samples; i++) {
-    for (int j = i + 1; j < n_samples; j++) {
+  for (int i = 0; i < n_nodes; i++) {
+    for (int j = i + 1; j < n_nodes; j++) {
       param = intercept;
       for (int k = 0; k < dim; k++) {
-        param += x[i + (n_samples * j) + (k * n_samples_squared) ] * beta[k];
+        param += x[i + (n_nodes * j) + (k * n_nodes_squared) ] * beta[k];
       }
       param += interaction(z, i, j);
 
@@ -51,13 +51,13 @@ Rcpp::NumericVector fitted_glsm_vectorized(
     const Rcpp::NumericMatrix& z,
     const std::string& y_distribution,
     const std::string& interaction_name,
-    const int& n_samples,
+    const int& n_nodes,
     const Rcpp::NumericVector& beta,
     const double& intercept
 ) {
   Rcpp::IntegerVector dim_x = x.attr("dim");
-  const int n_samples_squared = n_samples * n_samples;
-  const int n_pairs = (n_samples_squared - n_samples) / 2;
+  const int n_nodes_squared = n_nodes * n_nodes;
+  const int n_pairs = (n_nodes_squared - n_nodes) / 2;
   const int dim = dim_x[2];
 
   Rcpp::NumericVector fitted(n_pairs);
@@ -65,11 +65,11 @@ Rcpp::NumericVector fitted_glsm_vectorized(
 
   int row_number{0};
   double param;
-  for (int i = 0; i < n_samples; i++) {
-    for (int j = i + 1; j < n_samples; j++) {
+  for (int i = 0; i < n_nodes; i++) {
+    for (int j = i + 1; j < n_nodes; j++) {
       param = intercept;
       for (int k = 0; k < dim; k++) {
-        param += x[i + (n_samples * j) + (k * n_samples_squared) ] * beta[k];
+        param += x[i + (n_nodes * j) + (k * n_nodes_squared) ] * beta[k];
       }
       param += interaction(z, i, j);
 

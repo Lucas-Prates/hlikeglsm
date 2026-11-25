@@ -5,8 +5,9 @@
 \title{Estimate glsm parameters}
 \usage{
 estimate_glsm(
-  X,
   y,
+  X,
+  intercept,
   dim_latent,
   y_distribution,
   interaction,
@@ -23,12 +24,6 @@ estimate_glsm(
 \item{interaction}{String containing the name of the interaction function}
 
 \item{link}{Link function}
-
-\item{max_iterations}{Number of iterations}
-
-\item{tolerance}{Tolerance for an early stop for the optimization algorithm}
-
-\item{n_samples}{Number of nodes}
 
 \item{x}{Covariates in regression format (n * (n - 1) / 2, p) matrix}
 

@@ -14,7 +14,7 @@ Rcpp::List estimate_node_z(
   const std::string& interaction,
   const std::string& y_distribution,
   const int& dim,
-  const int& n_samples,
+  const int& n_nodes,
   const double& bound,
   const Rcpp::List& gamma,
   const double& y_sd
@@ -64,7 +64,7 @@ Rcpp::List estimate_node_z(
     node_y,
     z,
     dim,
-    n_samples,
+    n_nodes,
     sigma_z,
     sigma_nre,
     y_sd,
@@ -153,7 +153,7 @@ double bernoulli_optimization_function(
   // probability minimum value (maximum value 1-thr) to avoid numerical problems
   double PROB_THR = 1e-4;
   OptimizationParameters *params = static_cast<OptimizationParameters*>(func_data);
-  int node_index = (params->node - 1), dim = params->dim, n_samples = params->n_samples;
+  int node_index = (params->node - 1), dim = params->dim, n_nodes = params->n_nodes;
 
   function_value = compute_initial_function_value(
     x,
@@ -170,7 +170,7 @@ double bernoulli_optimization_function(
   }
 
   int current_index{0};
-  for (int k = 0; k < n_samples; k++) {
+  for (int k = 0; k < n_nodes; k++) {
     if (k != node_index) {
       // computes function value
       eta = params->x_offset[current_index] ;
@@ -202,7 +202,7 @@ double poisson_optimization_function(
   double function_value, eta, lambda;
   // probability minimum value (maximum value 1-thr) to avoid numerical problems
   OptimizationParameters *params = static_cast<OptimizationParameters*>(func_data);
-  int node_index = (params->node - 1), dim = params->dim, n_samples = params->n_samples;
+  int node_index = (params->node - 1), dim = params->dim, n_nodes = params->n_nodes;
 
   function_value = compute_initial_function_value(
     x,
@@ -219,7 +219,7 @@ double poisson_optimization_function(
   }
 
   int current_index{0};
-  for (int k = 0; k < n_samples; k++) {
+  for (int k = 0; k < n_nodes; k++) {
     if (k != node_index) {
       // computes function value
       eta = params->x_offset[current_index];
@@ -244,7 +244,7 @@ double normal_optimization_function(
   double function_value, function_neg_value_loop, eta, squared_diff;
   // probability minimum value (maximum value 1-thr) to avoid numerical problems
   OptimizationParameters *params = static_cast<OptimizationParameters*>(func_data);
-  int node_index = (params->node - 1), dim = params->dim, n_samples = params->n_samples;
+  int node_index = (params->node - 1), dim = params->dim, n_nodes = params->n_nodes;
 
   function_value = compute_initial_function_value(
     x,
@@ -264,7 +264,7 @@ double normal_optimization_function(
   int current_index{0};
   // negative function value in the loop
   function_neg_value_loop = 0.0;
-  for (int k = 0; k < n_samples; k++) {
+  for (int k = 0; k < n_nodes; k++) {
     if (k != node_index) {
       // computes function value
       eta = params->x_offset[current_index] ;

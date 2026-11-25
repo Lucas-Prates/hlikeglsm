@@ -4,7 +4,7 @@
 \alias{sample_from_z}
 \title{Auxiliary function to sample from z when it is not provided}
 \usage{
-sample_from_z(n_samples, dim_latent, interaction, sigma_z, sigma_nre)
+sample_from_z(n_nodes, dim_latent, interaction, sigma_z, sigma_nre)
 }
 \description{
 Auxiliary function to sample from z when it is not provided

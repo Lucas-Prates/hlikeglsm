@@ -9,7 +9,7 @@ compute_logdensity_z = function(
   z,
   gamma
 ) {
-  n_samples = nrow(z)
+  n_nodes = nrow(z)
   dim_latent = ncol(z)
   if ((interaction == "nre_inner_product") || (interaction == "nre_euclidean")) {
     density_z = dnorm(z[, 1], 0, gamma$nre_sd)

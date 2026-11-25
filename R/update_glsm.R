@@ -27,7 +27,7 @@ update_z_glsm = function(
   y_sd
 ) {
   update_info = list()
-  n_samples = length(y_node)
+  n_nodes = length(y_node)
   dim_beta = length(beta)
 
   z_without_node = z[-node, ]
@@ -52,7 +52,7 @@ update_z_glsm = function(
     interaction,
     y_distribution,
     dim_latent,
-    n_samples,
+    n_nodes,
     control$z_norm_threshold,
     gamma,
     y_sd
@@ -103,12 +103,11 @@ update_z_glsm = function(
 #'
 #' @return Information on the update step for beta: if the optimization
 #' procedure converged, the log-likelihood and the value of the parameter
-update_beta_glsm = function(
+update_coefficients_glsm = function(
   vectorized_data,
   y_distribution = y_distribution,
   z_regression_vector,
-  initial_beta,
-  initial_intercept,
+  initial_coefficient,
   link
 ) {
   glm_info = list()
@@ -123,17 +122,26 @@ update_beta_glsm = function(
     family_function = stats::gaussian
   }
 
-  glm_model = suppressWarnings(stats::glm(
-    vectorized_data$y ~ 0 + vectorized_data$x + offset(z_regression_vector),
-    family = family_function(link = link),
-    start = c(initial_intercept, initial_beta)
-  ))
+  if (!vectorized_data$is_x_null) {
+    glm_model = suppressWarnings(stats::glm(
+      vectorized_data$y ~ 0 + vectorized_data$x + offset(z_regression_vector),
+      family = family_function(link = link),
+      start = initial_coefficient
+    ))
+  } else {
+    glm_model = suppressWarnings(stats::glm(
+      vectorized_data$y ~ 0 + offset(z_regression_vector),
+      family = family_function(link = link)
+    ))
+  }
+
 
   glm_model$model = NULL
   glm_model$y = NULL
-  glm_info$intercept = glm_model$coefficients[1]
-  dim_beta = ncol(vectorized_data$x) - 1
-  glm_info$beta = glm_model$coefficients[2:(dim_beta + 1)]
+  glm_info$coefficients = glm_model$coefficients
+  if (length(glm_info$coefficients) == 0) {
+    glm_info$coefficients = NULL
+  }
   glm_info$converged = glm_model$converged
   glm_info$loglike = logLik(glm_model)
   if (y_distribution == "normal") {

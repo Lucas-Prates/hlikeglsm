@@ -10,7 +10,7 @@ struct OptimizationParameters {
   const Rcpp::NumericVector& node_y;
   Rcpp::NumericMatrix& z;
   const int& dim;
-  const int& n_samples;
+  const int& n_nodes;
   const double& sigma_z;
   const double& sigma_nre;
   const double& y_sd;
@@ -28,7 +28,7 @@ Rcpp::List estimate_node_z(
     const std::string& interaction,
     const std::string& y_distribution,
     const int& dim,
-    const int& n_samples,
+    const int& n_nodes,
     const double& bound,
     const Rcpp::List& gamma,
     const double& y_sd

@@ -5,7 +5,7 @@
 
 // [[Rcpp::export]]
 Rcpp::NumericVector compute_weights(
-    const int& n_samples,
+    const int& n_nodes,
     const Rcpp::NumericVector& x,
     const Rcpp::NumericMatrix& z,
     const double& intercept,
@@ -14,8 +14,8 @@ Rcpp::NumericVector compute_weights(
     const std::string& y_distribution,
     const double& y_sd
 ) {
-  const int n_samples_squared = n_samples * n_samples;
-  const int n_pairs = (n_samples_squared - n_samples) / 2;
+  const int n_nodes_squared = n_nodes * n_nodes;
+  const int n_pairs = (n_nodes_squared - n_nodes) / 2;
   Rcpp::IntegerVector dim_x = x.attr("dim");
   const int dim = dim_x[2];
   InteractionFunction interaction_function = create_interaction_function(interaction);
@@ -23,15 +23,15 @@ Rcpp::NumericVector compute_weights(
   Rcpp::NumericVector weights(n_pairs);
   double eta;
   int current_index = 0;
-  for (int i = 0; i < n_samples; i++) {
-    for (int j = i + 1; j < n_samples; j++) {
+  for (int i = 0; i < n_nodes; i++) {
+    for (int j = i + 1; j < n_nodes; j++) {
       if (y_distribution == "normal") {
         weights[current_index] = 1 / (y_sd * y_sd);
       }
       else {
         eta = intercept + interaction_function(z, i, j);
         for (int k = 0; k < dim; k++) {
-          eta += x[i + (n_samples * j) + (k * n_samples_squared)] * beta[k];
+          eta += x[i + (n_nodes * j) + (k * n_nodes_squared)] * beta[k];
         }
 
         if (y_distribution == "bernoulli") {
@@ -51,11 +51,11 @@ Rcpp::NumericVector compute_weights(
 // Computes the H-information beta-beta term
 // [[Rcpp::export]]
 Rcpp::NumericMatrix compute_ibb (
-    const int& n_samples,
+    const int& n_nodes,
     const Rcpp::NumericVector& x,
     const Rcpp::NumericVector& weights
 ) {
-  const int n_samples_squared = n_samples * n_samples;
+  const int n_nodes_squared = n_nodes * n_nodes;
   Rcpp::IntegerVector dim_x = x.attr("dim");
   const int dim = dim_x[2];
   // first position is for the intercept
@@ -67,18 +67,18 @@ Rcpp::NumericMatrix compute_ibb (
       if (r < k) {ibb(k, r) = ibb(r, k);}
       else {
         ibb(k, r) = 0;
-        for (int i = 0; i < n_samples; i++) {
-          for (int j = i + 1; j < n_samples; j++) {
-            current_index = vectorization_map(n_samples, i + 1, j + 1) - 1;
+        for (int i = 0; i < n_nodes; i++) {
+          for (int j = i + 1; j < n_nodes; j++) {
+            current_index = vectorization_map(n_nodes, i + 1, j + 1) - 1;
             if (k == 0) {x_k = 1;} // intercept x
             else {
               // k - 1 because we need to offset for the intercept
-              x_k = x[i + (n_samples * j) + ((k - 1) * n_samples_squared)];
+              x_k = x[i + (n_nodes * j) + ((k - 1) * n_nodes_squared)];
             }
             if (r == 0) {x_r = 1;} // intercept x
             else {
               // k - 1 because we need to offset for the intercept
-              x_r = x[i + (n_samples * j) + ((r - 1) * n_samples_squared)];
+              x_r = x[i + (n_nodes * j) + ((r - 1) * n_nodes_squared)];
             }
 
             ibb(k, r) += x_k * weights[current_index] * x_r;
@@ -94,17 +94,17 @@ Rcpp::NumericMatrix compute_ibb (
 // Computes the H-information beta-z term
 // [[Rcpp::export]]
 Rcpp::NumericMatrix compute_ibz (
-    const int& n_samples,
+    const int& n_nodes,
     const Rcpp::NumericVector& x,
     const Rcpp::NumericMatrix& z,
     const Rcpp::NumericVector& weights,
     const std::string interaction
 ) {
-  const int n_samples_squared = n_samples * n_samples;
+  const int n_nodes_squared = n_nodes * n_nodes;
   Rcpp::IntegerVector dim_x = x.attr("dim");
   const int dim = dim_x[2];
   const int dim_z = z.ncol();
-  Rcpp::NumericMatrix ibz(dim + 1, n_samples * dim_z);
+  Rcpp::NumericMatrix ibz(dim + 1, n_nodes * dim_z);
 
   InteractionFunctionGrad interaction_grad = create_interaction_functionGrad(interaction);
   int current_index;
@@ -112,19 +112,19 @@ Rcpp::NumericMatrix compute_ibz (
   Rcpp::NumericVector grad(dim_z);
   double x_k;
   for (int k = 0; k < dim + 1; k++) {
-    for (int i = 0; i < n_samples; i++) {
+    for (int i = 0; i < n_nodes; i++) {
       z_index_begin = i * dim_z;
       for (int s = 0; s < dim_z; s++) {
         ibz(k, z_index_begin + s) = 0;
       }
-      for (int j = 0; j < n_samples; j++) {
+      for (int j = 0; j < n_nodes; j++) {
         if (i == j) {continue;}
         grad = interaction_grad(z, i, j);
-        current_index = vectorization_map(n_samples, i + 1, j + 1) - 1;
+        current_index = vectorization_map(n_nodes, i + 1, j + 1) - 1;
         if (k == 0) {x_k = 1;} // intercept x
         else {
           // k - 1 because we need to offset for the intercept
-          x_k = x[i + (n_samples * j) + ((k - 1) * n_samples_squared)];
+          x_k = x[i + (n_nodes * j) + ((k - 1) * n_nodes_squared)];
         }
         for (int s = 0; s < dim_z; s++) {
           ibz(k, z_index_begin + s) += x_k * weights[current_index] * grad[s];
@@ -138,7 +138,7 @@ Rcpp::NumericMatrix compute_ibz (
 // Computes the H-information z-z term
 // [[Rcpp::export]]
 Rcpp::NumericMatrix compute_izz (
-    const int& n_samples,
+    const int& n_nodes,
     const Rcpp::NumericMatrix& z,
     const Rcpp::NumericVector& weights,
     const std::string interaction,
@@ -146,7 +146,7 @@ Rcpp::NumericMatrix compute_izz (
     const double& sigma_nre
 ) {
   const int dim_z = z.ncol();
-  Rcpp::NumericMatrix izz(n_samples * dim_z, n_samples * dim_z);
+  Rcpp::NumericMatrix izz(n_nodes * dim_z, n_nodes * dim_z);
 
   Rcpp::NumericVector grad_z_i, grad_z_j;
   InteractionFunctionGrad interaction_grad = create_interaction_functionGrad(interaction);
@@ -156,8 +156,8 @@ Rcpp::NumericMatrix compute_izz (
   double grad_product;
 
   // Computes off-diagonal terms
-  for (int i = 0; i < n_samples; i++) {
-    for (int j = 0; j < n_samples; j++) {
+  for (int i = 0; i < n_nodes; i++) {
+    for (int j = 0; j < n_nodes; j++) {
       if (i == j) {continue;} // skips diagonal terms computed later
       z_index_begin_i = i * dim_z;
       z_index_begin_j = j * dim_z;
@@ -169,7 +169,7 @@ Rcpp::NumericMatrix compute_izz (
         }
       }
       else{
-        current_index = vectorization_map(n_samples, i + 1, j + 1) - 1;
+        current_index = vectorization_map(n_nodes, i + 1, j + 1) - 1;
         grad_z_i = interaction_grad(z, i, j);
         grad_z_j = interaction_grad(z, j, i);
 
@@ -187,7 +187,7 @@ Rcpp::NumericMatrix compute_izz (
 
   // Compute diagonal terms
   double var_z = sigma_z * sigma_z, var_nre = sigma_nre * sigma_nre;
-  for (int i = 0; i < n_samples; i++) {
+  for (int i = 0; i < n_nodes; i++) {
     z_index_begin_i = i * dim_z;
     for (int k = 0; k < dim_z; k++) {
       for (int r = 0; r < dim_z; r++) {
@@ -210,9 +210,9 @@ Rcpp::NumericMatrix compute_izz (
         }
       }
     }
-    for (int j = 0; j < n_samples; j++) {
+    for (int j = 0; j < n_nodes; j++) {
       if (i == j) {continue;}
-      current_index = vectorization_map(n_samples, i + 1, j + 1) - 1;
+      current_index = vectorization_map(n_nodes, i + 1, j + 1) - 1;
       grad_z_i = interaction_grad(z, i, j);
       for (int k = 0; k < dim_z; k++) {
         for (int r = 0; r < dim_z; r++) {

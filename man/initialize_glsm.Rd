@@ -6,7 +6,8 @@
 \usage{
 initialize_glsm(
   vectorized_data,
-  n_samples,
+  n_nodes,
+  intercept_flag,
   dim_latent,
   y_distribution,
   link,
@@ -17,7 +18,7 @@ initialize_glsm(
 \arguments{
 \item{vectorized_data}{List containing the x and y vectorized matrix/vector}
 
-\item{n_samples}{Number of nodes}
+\item{n_nodes}{Number of nodes}
 
 \item{dim_latent}{Dimension of the latent space}
 
