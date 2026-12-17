@@ -15,6 +15,7 @@ confint.glsm = function(glsm_object, level = 0.95, ...) {
   lower_percentile_text = paste0(1 - percentile, "%")
   upper_percentile_text = paste0(1 - percentile, "%")
   colnames(confint_matrix) = c(lower_percentile_text, upper_percentile_text)
+  rownames(confint_matrix) = names(glsm_object$coefficients)
   for (i in 1:dim_coefficients) {
     coef_value = glsm_object$coefficients[i]
     coef_sd = sqrt(glsm_object$vcov[i, i])
