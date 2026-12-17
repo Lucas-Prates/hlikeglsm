@@ -12,6 +12,10 @@
 #' constructed for the QQ-residuals plot. Not used if only "fitted" is chosen
 #' @param confidence_level Confidence level of the Monte Carlo Bands
 #' @param number_of_repetitions Number of Monte Carlo repetitions
+#' @param density A flag indicating if the Residuals x Fitted plot should show
+#' a heat-map of the points distribution to ease visualization. Default value is
+#' NULL, in which case density is FALSE when the number of nodes is smaller
+#' than 200 and TRUE otherwise
 #'
 #' @export
 plot.glsm = function(
@@ -24,8 +28,13 @@ plot.glsm = function(
   number_of_repetitions = 100,
   density = NULL
 ) {
+
+
   n_nodes = x$metadata$n_nodes
   n_pairs = (n_nodes * (n_nodes - 1)) / 2
+
+  augmented_X = augment_X(X, x$metadata$intercept, n_nodes)
+
   # save user settings
   user_mfrow = par()$mfrow
   if (what != "all") {
@@ -36,20 +45,19 @@ plot.glsm = function(
   if (confidence_band) {
     confidence_band_info = create_confidence_band(
       x,
-      X,
+      augmented_X,
       confidence_level,
       number_of_repetitions
     )
   }
   vectorized_data = vectorize_y(n_nodes, y);
   fitted_values = fitted_glsm_vectorized(
-    X,
+    augmented_X,
     x$z,
     x$metadata$y_distribution,
     x$metadata$interaction,
     n_nodes,
-    x$beta,
-    x$intercept
+    x$coefficients
   )
   quantile_residuals = get_quantile_residuals(x, fitted_values, vectorized_data$vectorized_y)
   finite_flag = is.finite(quantile_residuals)
@@ -143,19 +151,12 @@ get_quantile_residuals = function(
 #' Generates Monte Carlo confidence bands
 create_confidence_band = function(
   glsm_obj,
-  X,
+  augmented_X,
   confidence_level,
   number_of_repetitions
 ) {
   n_nodes = glsm_obj$metadata$n_nodes
   quantiles_matrix = matrix(NA, nrow = number_of_repetitions, ncol = (n_nodes * (n_nodes - 1)) / 2 )
-  if (glsm_obj$metadata$interaction != "nre") {
-    if (glsm_obj$metadata$interaction %in% c("nre_euclidean", "nre_inner_product")) {
-      dim_without_nre = glsm_obj$metadata$dim_latent - 1
-    } else {
-      dim_without_nre = glsm_obj$metadata$dim_latent
-    }
-  }
 
   for(rep_number in 1:number_of_repetitions) {
     cat(paste0("\r", strrep(" ", 100)))
@@ -168,21 +169,26 @@ create_confidence_band = function(
     while (!ran_succesfully) {
       try(
         {
+          ###
           sim_data = rglsm(
             n_nodes = n_nodes,
-            intercept = glsm_obj$intercept,
-            beta = glsm_obj$beta,
+            intercept = FALSE, # since X is already augmented, we have the intercept if it is there
+            random_effects = glsm_obj$metadata$random_effects,
+            coefficients = glsm_obj$coefficients,
             y_distribution = glsm_obj$metadata$y_distribution,
-            interaction = glsm_obj$metadata$interaction,
+            similarity = glsm_obj$metadata$similarity,
+            dim_similarity = glsm_obj$metadata$dim_similarity,
             z = glsm_obj$z,
-            X = X
+            X = augmented_X
           )
           sim_glsm = glsm(
             y = sim_data$y,
-            X = X,
+            X = augmented_X,
+            intercept = FALSE, # since X is already augmented, we have the intercept if it is there
+            random_effects = glsm_obj$metadata$random_effects,
             y_distribution = glsm_obj$metadata$y_distribution,
-            interaction = glsm_obj$metadata$interaction,
-            dim_latent = dim_without_nre,
+            similarity = glsm_obj$metadata$similarity,
+            dim_similarity = glsm_obj$metadata$dim_similarity,
             control = glsm_obj$metadata$control,
             verbose = F
           )
@@ -194,13 +200,12 @@ create_confidence_band = function(
     # quantiles for residuals
     sim_data_vectorized_data = vectorize_y(n_nodes, sim_data$y)
     fitted_values_sim = fitted_glsm_vectorized(
-      X,
+      augmented_X,
       sim_glsm$z,
       sim_glsm$metadata$y_distribution,
       sim_glsm$metadata$interaction,
       sim_glsm$metadata$n_nodes,
-      sim_glsm$beta,
-      sim_glsm$intercept
+      sim_glsm$coefficients
     )
     quantile_residuals = get_quantile_residuals(sim_glsm, fitted_values_sim, sim_data_vectorized_data$vectorized_y)
     quantiles_matrix[rep_number, ] = sort(quantile_residuals)

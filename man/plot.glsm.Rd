@@ -34,6 +34,11 @@ constructed for the QQ-residuals plot. Not used if only "fitted" is chosen}
 \item{confidence_level}{Confidence level of the Monte Carlo Bands}
 
 \item{number_of_repetitions}{Number of Monte Carlo repetitions}
+
+\item{density}{A flag indicating if the Residuals x Fitted plot should show
+a heat-map of the points distribution to ease visualization. Default value is
+NULL, in which case density is FALSE when the number of nodes is smaller
+than 200 and TRUE otherwise}
 }
 \description{
 Diagnostics plots for a fitted glsm object

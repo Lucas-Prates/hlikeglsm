@@ -9,8 +9,7 @@ fitted.glsm = function(glsm_obj, x) {
     glsm_obj$metadata$y_distribution,
     glsm_obj$metadata$interaction,
     glsm_obj$metadata$n_nodes,
-    glsm_obj$beta,
-    glsm_obj$intercept
+    glsm_obj$coefficients
   )
   return(fitted_values)
 }

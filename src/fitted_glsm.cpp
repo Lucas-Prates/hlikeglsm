@@ -4,29 +4,39 @@
 
 // [[Rcpp::export]]
 Rcpp::NumericMatrix fitted_glsm(
-    const Rcpp::NumericVector& x,
+    const Rcpp::Nullable<Rcpp::NumericVector>& X__,
     const Rcpp::NumericMatrix& z,
     const std::string& y_distribution,
     const std::string& interaction_name,
     const int& n_nodes,
-    const Rcpp::NumericVector& beta,
-    const double& intercept
+    const Rcpp::Nullable<Rcpp::NumericVector>& coefficients__
 ) {
-  Rcpp::IntegerVector dim_x = x.attr("dim");
-  const int n_nodes_squared = n_nodes * n_nodes;
-  const int dim = dim_x[2];
+  Rcpp::NumericVector X;
+  Rcpp::NumericVector coefficients;
+  int dim = 0;
+  if(X__.isNotNull()) {
+    X = Rcpp::NumericVector(X__);
+    Rcpp::IntegerVector dim_X = X.attr("dim");
+    dim = dim_X[2];
+  }
+  if(coefficients__.isNotNull()) {
+    coefficients = Rcpp::NumericVector(coefficients__);
+  }
 
   Rcpp::NumericMatrix fitted(n_nodes, n_nodes);
   InteractionFunction interaction = create_interaction_function(interaction_name);
+  const int n_nodes_squared = n_nodes * n_nodes;
+  const int n_pairs = (n_nodes_squared - n_nodes) / 2;
 
   double param;
   for (int i = 0; i < n_nodes; i++) {
     for (int j = i + 1; j < n_nodes; j++) {
-      param = intercept;
-      for (int k = 0; k < dim; k++) {
-        param += x[i + (n_nodes * j) + (k * n_nodes_squared) ] * beta[k];
+      param = interaction(z, i, j);
+      if (dim > 0) {
+        for (int k = 0; k < dim; k++) {
+          param += X[i + (n_nodes * j) + (k * n_nodes_squared) ] * coefficients[k];
+        }
       }
-      param += interaction(z, i, j);
 
       // param is already the fitted value in the normal case
       if (y_distribution == "poisson") {
@@ -47,18 +57,30 @@ Rcpp::NumericMatrix fitted_glsm(
 // notation (used by the diagnostics)
 // [[Rcpp::export]]
 Rcpp::NumericVector fitted_glsm_vectorized(
-    const Rcpp::NumericVector& x,
+    const Rcpp::Nullable<Rcpp::NumericVector>& X__,
     const Rcpp::NumericMatrix& z,
     const std::string& y_distribution,
     const std::string& interaction_name,
     const int& n_nodes,
-    const Rcpp::NumericVector& beta,
-    const double& intercept
+    const Rcpp::Nullable<Rcpp::NumericVector>& coefficients__
 ) {
-  Rcpp::IntegerVector dim_x = x.attr("dim");
+
+
+  Rcpp::NumericVector X;
+  Rcpp::NumericVector coefficients;
+  int dim = 0;
+  if(X__.isNotNull()) {
+    X = Rcpp::NumericVector(X__);
+    Rcpp::IntegerVector dim_X = X.attr("dim");
+    dim = dim_X[2];
+  }
+  if(coefficients__.isNotNull()) {
+    coefficients = Rcpp::NumericVector(coefficients__);
+  }
+
+
   const int n_nodes_squared = n_nodes * n_nodes;
   const int n_pairs = (n_nodes_squared - n_nodes) / 2;
-  const int dim = dim_x[2];
 
   Rcpp::NumericVector fitted(n_pairs);
   InteractionFunction interaction = create_interaction_function(interaction_name);
@@ -67,11 +89,12 @@ Rcpp::NumericVector fitted_glsm_vectorized(
   double param;
   for (int i = 0; i < n_nodes; i++) {
     for (int j = i + 1; j < n_nodes; j++) {
-      param = intercept;
-      for (int k = 0; k < dim; k++) {
-        param += x[i + (n_nodes * j) + (k * n_nodes_squared) ] * beta[k];
+      param = interaction(z, i, j);
+      if (dim > 0) {
+        for (int k = 0; k < dim; k++) {
+          param += X[i + (n_nodes * j) + (k * n_nodes_squared) ] * coefficients[k];
+        }
       }
-      param += interaction(z, i, j);
 
       // param is already the fitted value in the normal case
       if (y_distribution == "poisson") {

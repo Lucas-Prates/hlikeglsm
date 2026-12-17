@@ -4,23 +4,21 @@
 #include "string"
 
 Rcpp::NumericMatrix fitted_glsm(
-  const Rcpp::NumericVector& x,
+  const Rcpp::Nullable<Rcpp::NumericVector>& X__,
   const Rcpp::NumericMatrix& z,
   const std::string& y_distribution,
   const std::string& interaction_name,
   const int& n_nodes,
-  const Rcpp::NumericVector& beta,
-  const double& intercept
+  const Rcpp::Nullable<Rcpp::NumericVector>& coefficients__
 );
 
 // Does the same as fitted_glsm, but returns in the vectorization
 // notation (used by the diagnostics)
 Rcpp::NumericVector predict_glsm_vectorized(
-  const Rcpp::NumericVector& x,
+  const Rcpp::Nullable<Rcpp::NumericVector>& X__,
   const Rcpp::NumericMatrix& z,
   const std::string& y_distribution,
   const std::string& interaction_name,
   const int& n_nodes,
-  const Rcpp::NumericVector& beta,
-  const double& intercept
+  const Rcpp::Nullable<Rcpp::NumericVector>& coefficients__
 );

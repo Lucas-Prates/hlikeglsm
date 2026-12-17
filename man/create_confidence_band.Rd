@@ -4,7 +4,12 @@
 \alias{create_confidence_band}
 \title{Generates Monte Carlo confidence bands}
 \usage{
-create_confidence_band(glsm_obj, X, confidence_level, number_of_repetitions)
+create_confidence_band(
+  glsm_obj,
+  augmented_X,
+  confidence_level,
+  number_of_repetitions
+)
 }
 \description{
 Generates Monte Carlo confidence bands
