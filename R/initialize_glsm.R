@@ -2,6 +2,7 @@
 #'
 #' @param vectorized_data List containing the x and y vectorized matrix/vector
 #' @param n_nodes Number of nodes
+#' @param intercept A flag indicating if the intercept is present
 #' @param dim_latent Dimension of the latent space
 #' @param y_distribution String containing the name of the distribution of y
 #' @param link Link function
@@ -9,11 +10,10 @@
 #' @param control A glsm_control object that contains the optimization settings
 #'
 #' @return Returns a list with initialized values of z, gamma, beta and the
-#' intercept
 initialize_glsm = function(
   vectorized_data,
   n_nodes,
-  intercept_flag,
+  intercept,
   dim_latent,
   y_distribution,
   link,
@@ -77,16 +77,16 @@ initialize_glsm = function(
     vectorized_data,
     y_distribution = y_distribution,
     z_regression_vector = z_regression_vector,
-    initial_coefficients = NULL,
+    initial_coefficient = NULL,
     link = link
   )
   coefficients = update_coefficients_info$coefficients
 
   # intercept / z mean correction
-  corrected_data = correct_intercept(z, coefficients, intercept_flag, interaction)
-  z = corrected_data$z
-  if (intercept_flag) {
-    coefficients[1] = correct_intercept$intercept
+  if (intercept) {
+    transformation_info = centralize_z_and_intercept(z, coefficients[1], interaction)
+    z = transformation_info$z
+    coefficients[1] = transformation_info$intercept
   }
 
   logdensity_z = compute_logdensity_z(

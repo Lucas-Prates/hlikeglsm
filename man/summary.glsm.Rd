@@ -7,7 +7,7 @@
 \method{summary}{glsm}(
   glsm_obj,
   digits = max(3L, getOption("digits") - 3L),
-  confint_level = 0.95,
+  level = 0.95,
   ...
 )
 }
@@ -16,7 +16,7 @@
 
 \item{digits}{Threshold for printing numeric values in the table}
 
-\item{confint_level}{Confidence interval level displayed in the table}
+\item{level}{Confidence interval level displayed in the table}
 }
 \description{
 Print the summary of a fitted glsm model

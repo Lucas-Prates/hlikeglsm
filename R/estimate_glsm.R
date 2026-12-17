@@ -1,7 +1,8 @@
 #' Estimate glsm parameters
 #'
 #' @param y Target in regression format (n * (n - 1) / 2) binary vector
-#' @param x Covariates in regression format (n * (n - 1) / 2, p) matrix
+#' @param X Covariates in regression format (n * (n - 1) / 2, p) matrix
+#' @param intercept A flag indicating if the intercept is present
 #' @param y_distribution Name of the distribution of Y
 #' @param link Link function
 #' @param interaction String containing the name of the interaction function
@@ -43,6 +44,7 @@ estimate_glsm = function(
       initialization_data = initialize_glsm(
         vectorized_data = vectorized_data,
         n_nodes = n_nodes,
+        intercept = intercept,
         dim_latent = dim_latent,
         y_distribution = y_distribution,
         link = link,
@@ -53,6 +55,7 @@ estimate_glsm = function(
     z = initialization_data$z
     gamma = initialization_data$gamma
     coefficients = initialization_data$coefficients
+    dim_coefficients = length(coefficients)
     hlikelihood = initialization_data$hlikelihood
     hlikelihood_per_iteration = numeric(control$max_iterations)
     stop_condition = NULL
@@ -63,7 +66,11 @@ estimate_glsm = function(
       node_order = sample(1:n_nodes)
       for (node in node_order) {
         old_node_z = z[node, ]
-        x_node = vectorized_data$x[vectorized_data$node_indices_matrix[node, ], ]
+        if (dim_coefficients > 0) {
+          x_node = vectorized_data$x[vectorized_data$node_indices_matrix[node, ], ]
+        } else {
+          x_node = 0
+        }
         y_node = vectorized_data$y[vectorized_data$node_indices_matrix[node, ]]
         updated_z_info = update_z_glsm(
           node = node,
@@ -71,8 +78,7 @@ estimate_glsm = function(
           y_node = y_node,
           z = z,
           gamma = gamma,
-          beta = beta,
-          intercept = intercept,
+          coefficients = coefficients,
           y_distribution = y_distribution,
           control,
           link = link,
@@ -126,9 +132,11 @@ estimate_glsm = function(
       )
       last_coefficients = coefficients
       coefficients = updated_coefficients_info$coefficients
-      corrected_data = correct_intercept(z, intercept, interaction)
-      z = corrected_data$z
-      intercept = corrected_data$intercept
+      if (intercept) {
+        transformation_info = centralize_z_and_intercept(z, coefficients[1], interaction)
+        z = transformation_info$z
+        coefficients[1] = transformation_info$intercept
+      }
 
       loglike = updated_coefficients_info$loglike
       last_hlikelihood = hlikelihood
@@ -150,11 +158,17 @@ estimate_glsm = function(
         break
       }
 
-      if (is.na(coef_norm_diff)) {
-        hlikelihood = last_hlikelihood
-        coefficients = last_coefficients
-        stop_condition = "NaN coefficients update"
-        break
+      if (dim_coefficients > 0) {
+        if (is.na(coef_norm_diff)) {
+          hlikelihood = last_hlikelihood
+          coefficients = last_coefficients
+          stop_condition = "NaN coefficients update"
+          break
+        }
+        if (coef_norm_diff < control$tolerance) {
+          stop_condition = "Coefficient tolerance reached"
+          break
+        }
       }
 
       if (hlike_norm_diff < control$tolerance) {
@@ -162,10 +176,7 @@ estimate_glsm = function(
         break
       }
 
-      if (coef_norm_diff < control$tolerance) {
-        stop_condition = "Coefficient tolerance reached"
-        break
-      }
+
 
       ###
 
@@ -193,8 +204,7 @@ estimate_glsm = function(
 
     if (best_hlikelihood < hlikelihood) {
       glsm_info = list(
-        intercept = intercept,
-        beta = beta,
+        coefficients = coefficients,
         z = z,
         gamma = gamma,
         hlikelihood = as.numeric(hlikelihood),
@@ -220,16 +230,19 @@ estimate_glsm = function(
     y_sd = glsm_info$y_sd
   }
 
-  glsm_info$vcov = compute_beta_var(
-    X = X,
-    z = glsm_info$z,
-    intercept = glsm_info$intercept,
-    beta = glsm_info$beta,
-    gamma = glsm_info$gamma,
-    y_distribution = y_distribution,
-    interaction = interaction,
-    y_sd = y_sd
-  )
+  if (length(coefficients) > 0) {
+    glsm_info$vcov = compute_coefficients_vcov(
+      X = X,
+      z = glsm_info$z,
+      coefficients = glsm_info$coefficients,
+      gamma = glsm_info$gamma,
+      y_distribution = y_distribution,
+      interaction = interaction,
+      y_sd = y_sd
+    )
+  } else {
+    glsm_info$vcov = NULL
+  }
 
   return(glsm_info)
 }

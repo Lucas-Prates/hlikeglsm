@@ -96,13 +96,13 @@ format_parameter_value_str = function(parameter_value, digits) {
 #'
 #' @param glsm_obj A fitted glsm object
 #' @param digits Threshold for printing numeric values in the table
-#' @param confint_level Confidence interval level displayed in the table
+#' @param level Confidence interval level displayed in the table
 #'
 #' @export
 summary.glsm = function(
   glsm_obj,
   digits = max(3L, getOption("digits") - 3L),
-  confint_level = 0.95,
+  level = 0.95,
   ...
 ) {
   cat(
@@ -127,9 +127,9 @@ summary.glsm = function(
   cat(
     paste0(
       "+",
-      paste0(rep("-", 36), collapse = ""),
-      " Beta ",
-      paste(rep("-", 36), collapse = ""),
+      paste0(rep("-", 26), collapse = ""),
+      " Regression  Coefficients ",
+      paste(rep("-", 26), collapse = ""),
       "+\n"
     )
   )
@@ -138,42 +138,34 @@ summary.glsm = function(
     fill_with_spaces("Estimated value"),
     fill_with_spaces("  Sd"),
     fill_with_spaces(
-      paste0("Asymp. Conf. Int. ", round(100 * confint_level, 1), "%")
+      paste0("Asymp. Conf. Int. ", round(100 * level, 1), "%")
     ),
     "\n"
   )
 
-  param_value = glsm_obj$intercept
-  # TODO: remember to check why there are negative values in var diagonal
-  param_sd = sqrt(glsm_obj$beta_var[1, 1])
-  confint_info = compute_confint(param_value, param_sd, confint_level)
-  row_intercept = paste0(
-    fill_with_spaces("  (Intercept)"),
-    fill_with_spaces(format_parameter_value_str(param_value, digits)),
-    fill_with_spaces(paste0("  ", round(param_sd, digits))),
-    fill_with_spaces(
-      format_confint_str(confint_info, digits)
-    ),
-    "\n"
-  )
+
   cat(header)
   cat("\n")
-  cat(row_intercept)
-  dim_beta = length(glsm_obj$beta)
-  for (i in 1:dim_beta) {
-    param_value = glsm_obj$beta[i]
-    param_sd = sqrt(glsm_obj$beta_var[i + 1, i + 1])
-    confint_info = compute_confint(param_value, param_sd, confint_level)
-    row = paste0(
-      fill_with_spaces(paste0("  Beta", i)),
-      fill_with_spaces(format_parameter_value_str(param_value, digits)),
-      fill_with_spaces(paste0("  ", round(param_sd, digits))),
-      fill_with_spaces(
-        format_confint_str(confint_info, digits)
-      ),
-      "\n"
-    )
-    cat(row)
+  # cat(row_intercept)
+  dim_coefficients = length(glsm_obj$coefficients)
+  coefficients_names = names(glsm_obj$coefficients)
+  if (dim_coefficients > 0) {
+    for (i in 1:dim_coefficients) {
+      param_value = glsm_obj$coefficient[i]
+      param_name = coefficients_names[i]
+      param_sd = sqrt(glsm_obj$vcov[i, i])
+      confint_info = compute_confint(param_value, param_sd, level)
+      row = paste0(
+        fill_with_spaces(paste0(param_name)),
+        fill_with_spaces(format_parameter_value_str(param_value, digits)),
+        fill_with_spaces(paste0("  ", round(param_sd, digits))),
+        fill_with_spaces(
+          format_confint_str(confint_info, digits)
+        ),
+        "\n"
+      )
+      cat(row)
+    }
   }
   ###
 

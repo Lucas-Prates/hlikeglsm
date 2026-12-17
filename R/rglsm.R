@@ -1,9 +1,10 @@
 #' Generates a sample from the Latent Space Model
 #'
 #' @param n_nodes Number of nodes
-#' @param intercept Intercept of the linear model
-#' @param beta Regression linear coefficients multiplying covariate array X.
-#' The dimension must match the third dimension of array X.
+#' @param coefficients Coefficients multiplying covariate array X. If 'intercept'
+#' parameter is TRUE, then the first entry is used as a model intercept
+#' @param intercept A flag indicating if to use the first entry in 'coefficient'
+#' as an intercept
 #' @param y_distribution Name of the distribution of Y
 #' Available distributions for Y: c("bernoulli", "poisson", "normal").
 #' @param interaction String containing the name of the interaction function.
@@ -77,7 +78,7 @@ rglsm = function(
 
   if ((is.null(X)) && (!is.null(coefficients))) {
     if (dim_beta > 0) {
-      X = sample_from_x(n_nodes, dim_beta, intercept)
+      X = sample_from_x(n_nodes, dim_beta)
     }
   }
 
@@ -176,8 +177,7 @@ sample_from_z = function(
 
 sample_from_x = function(
   n_nodes,
-  dim_beta,
-  intercept
+  dim_beta
 ) {
   X = array(rnorm(n_nodes * n_nodes * dim_beta, 0, 1),
         dim = c(n_nodes, n_nodes, dim_beta))

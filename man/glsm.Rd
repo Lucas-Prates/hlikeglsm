@@ -23,6 +23,8 @@ glsm(
 
 \item{X}{Node covariates array (n, n, p)}
 
+\item{intercept}{A flag indicating if the intercept is present}
+
 \item{covariates_names}{Array of strings containing the names of the covariates X}
 
 \item{y_distribution}{String containing the name of the distribution of y}

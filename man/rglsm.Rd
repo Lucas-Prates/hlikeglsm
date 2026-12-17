@@ -21,7 +21,11 @@ rglsm(
 \arguments{
 \item{n_nodes}{Number of nodes}
 
-\item{intercept}{Intercept of the linear model}
+\item{coefficients}{Coefficients multiplying covariate array X. If 'intercept'
+parameter is TRUE, then the first entry is used as a model intercept}
+
+\item{intercept}{A flag indicating if to use the first entry in 'coefficient'
+as an intercept}
 
 \item{y_distribution}{Name of the distribution of Y
 Available distributions for Y: c("bernoulli", "poisson", "normal").}
@@ -51,9 +55,6 @@ case they are sampled from a normal(0, 1) distribution.}
 
 \item{y_sd}{Standard deviation for Y|X,Z when Y has normal distribution, the
 parameter is ignored for the distributions. Default value is 1.}
-
-\item{beta}{Regression linear coefficients multiplying covariate array X.
-The dimension must match the third dimension of array X.}
 }
 \value{
 A glsm_data object that containing all information about the latent

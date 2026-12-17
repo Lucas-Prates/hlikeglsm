@@ -2,7 +2,7 @@
 % Please edit documentation in R/update_glsm.R
 \name{update_coefficients_glsm}
 \alias{update_coefficients_glsm}
-\title{Updates linear effects beta and the intercept in glsm estimation}
+\title{Updates coefficients glsm estimation}
 \usage{
 update_coefficients_glsm(
   vectorized_data,
@@ -13,24 +13,22 @@ update_coefficients_glsm(
 )
 }
 \arguments{
+\item{vectorized_data}{List containing the y and X in vectorized form}
+
+\item{y_distribution}{String describing the distribution of y}
+
 \item{z_regression_vector}{Latent variable vector in regression form used as
 offset}
 
-\item{link}{Link function}
-
-\item{vectorized_x}{Covariates data in vectorization form ( (n * (n - 1) / 2), p) matrix}
-
-\item{vectorized_y}{Target data in vectorized form (n * (n - 1) / 2) vector}
-
-\item{initial_beta}{Initial value for beta passed for the GLM optimizer}
-
-\item{initial_intercept}{Initial value for the intercept passed for the GLM
+\item{initial_coefficient}{Initial value for beta passed for the GLM optimizer
 optimizer}
+
+\item{link}{Link function}
 }
 \value{
 Information on the update step for beta: if the optimization
 procedure converged, the log-likelihood and the value of the parameter
 }
 \description{
-Updates linear effects beta and the intercept in glsm estimation
+Updates coefficients glsm estimation
 }

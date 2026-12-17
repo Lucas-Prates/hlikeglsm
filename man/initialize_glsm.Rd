@@ -7,7 +7,7 @@
 initialize_glsm(
   vectorized_data,
   n_nodes,
-  intercept_flag,
+  intercept,
   dim_latent,
   y_distribution,
   link,
@@ -19,6 +19,8 @@ initialize_glsm(
 \item{vectorized_data}{List containing the x and y vectorized matrix/vector}
 
 \item{n_nodes}{Number of nodes}
+
+\item{intercept}{A flag indicating if the intercept is present}
 
 \item{dim_latent}{Dimension of the latent space}
 
@@ -32,7 +34,6 @@ initialize_glsm(
 }
 \value{
 Returns a list with initialized values of z, gamma, beta and the
-intercept
 }
 \description{
 Initialize glsm parameters

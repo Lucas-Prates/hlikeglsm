@@ -9,8 +9,8 @@ fitted_glsm_vectorized <- function(x, z, y_distribution, interaction_name, n_nod
     .Call(`_hlikeglsm_fitted_glsm_vectorized`, x, z, y_distribution, interaction_name, n_nodes, beta, intercept)
 }
 
-compute_weights <- function(n_nodes, x, z, intercept, beta, interaction, y_distribution, y_sd) {
-    .Call(`_hlikeglsm_compute_weights`, n_nodes, x, z, intercept, beta, interaction, y_distribution, y_sd)
+compute_weights <- function(n_nodes, x, z, coefficients, interaction, y_distribution, y_sd) {
+    .Call(`_hlikeglsm_compute_weights`, n_nodes, x, z, coefficients, interaction, y_distribution, y_sd)
 }
 
 compute_ibb <- function(n_nodes, x, weights) {

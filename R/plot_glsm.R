@@ -1,4 +1,19 @@
-#' TODO: DOCUMENT THIS FUNCTION
+#' Diagnostics plots for a fitted glsm object
+#'
+#' @param x An object of the 'glsm' class. We use x as the variable signature
+#' due to R argument matching
+#' @param y The edges target matrix used to fit the model
+#' @param X The edges covariates tensor used to fit the model
+#' @param what Name of the diagnostic plots to be shown. There are three valid
+#' values: "QQ-residuals", which show the QQ-plot of the quantile residuals vs
+#' normal theoretical quantiles, "fitted", which shows the residuals vs fitted
+#' values, and "all", which show both. Default is "all"
+#' @param confidence_band Boolean indicating if Monte Carlo bands should be
+#' constructed for the QQ-residuals plot. Not used if only "fitted" is chosen
+#' @param confidence_level Confidence level of the Monte Carlo Bands
+#' @param number_of_repetitions Number of Monte Carlo repetitions
+#'
+#' @return
 #' @export
 plot.glsm = function(
   x, # this is the glsm object. We use x as the variable signature due to R argument matching
@@ -7,7 +22,7 @@ plot.glsm = function(
   what = "all",
   confidence_band = FALSE,
   confidence_level = 0.95,
-  number_of_repetitions = 20,
+  number_of_repetitions = 100,
   density = NULL
 ) {
   n_nodes = x$metadata$n_nodes

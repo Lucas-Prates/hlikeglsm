@@ -8,8 +8,7 @@ Rcpp::NumericVector compute_weights(
     const int& n_nodes,
     const Rcpp::NumericVector& x,
     const Rcpp::NumericMatrix& z,
-    const double& intercept,
-    const Rcpp::NumericVector& beta,
+    const Rcpp::NumericVector& coefficients,
     const std::string& interaction,
     const std::string& y_distribution,
     const double& y_sd
@@ -29,9 +28,9 @@ Rcpp::NumericVector compute_weights(
         weights[current_index] = 1 / (y_sd * y_sd);
       }
       else {
-        eta = intercept + interaction_function(z, i, j);
+        eta = interaction_function(z, i, j);
         for (int k = 0; k < dim; k++) {
-          eta += x[i + (n_nodes * j) + (k * n_nodes_squared)] * beta[k];
+          eta += x[i + (n_nodes * j) + (k * n_nodes_squared)] * coefficients[k];
         }
 
         if (y_distribution == "bernoulli") {
@@ -58,29 +57,19 @@ Rcpp::NumericMatrix compute_ibb (
   const int n_nodes_squared = n_nodes * n_nodes;
   Rcpp::IntegerVector dim_x = x.attr("dim");
   const int dim = dim_x[2];
-  // first position is for the intercept
   int current_index;
   double x_k, x_r;
-  Rcpp::NumericMatrix ibb(dim + 1, dim + 1);
-  for (int k = 0; k < dim + 1; k++) {
-    for (int r = 0; r < dim + 1; r++) {
+  Rcpp::NumericMatrix ibb(dim, dim);
+  for (int k = 0; k < dim; k++) {
+    for (int r = 0; r < dim; r++) {
       if (r < k) {ibb(k, r) = ibb(r, k);}
       else {
         ibb(k, r) = 0;
         for (int i = 0; i < n_nodes; i++) {
           for (int j = i + 1; j < n_nodes; j++) {
             current_index = vectorization_map(n_nodes, i + 1, j + 1) - 1;
-            if (k == 0) {x_k = 1;} // intercept x
-            else {
-              // k - 1 because we need to offset for the intercept
-              x_k = x[i + (n_nodes * j) + ((k - 1) * n_nodes_squared)];
-            }
-            if (r == 0) {x_r = 1;} // intercept x
-            else {
-              // k - 1 because we need to offset for the intercept
-              x_r = x[i + (n_nodes * j) + ((r - 1) * n_nodes_squared)];
-            }
-
+            x_k = x[i + (n_nodes * j) + (k * n_nodes_squared)];
+            x_r = x[i + (n_nodes * j) + (r * n_nodes_squared)];
             ibb(k, r) += x_k * weights[current_index] * x_r;
           }
         }
@@ -104,14 +93,14 @@ Rcpp::NumericMatrix compute_ibz (
   Rcpp::IntegerVector dim_x = x.attr("dim");
   const int dim = dim_x[2];
   const int dim_z = z.ncol();
-  Rcpp::NumericMatrix ibz(dim + 1, n_nodes * dim_z);
+  Rcpp::NumericMatrix ibz(dim, n_nodes * dim_z);
 
   InteractionFunctionGrad interaction_grad = create_interaction_functionGrad(interaction);
   int current_index;
   int z_index_begin;
   Rcpp::NumericVector grad(dim_z);
   double x_k;
-  for (int k = 0; k < dim + 1; k++) {
+  for (int k = 0; k < dim; k++) {
     for (int i = 0; i < n_nodes; i++) {
       z_index_begin = i * dim_z;
       for (int s = 0; s < dim_z; s++) {
@@ -121,11 +110,7 @@ Rcpp::NumericMatrix compute_ibz (
         if (i == j) {continue;}
         grad = interaction_grad(z, i, j);
         current_index = vectorization_map(n_nodes, i + 1, j + 1) - 1;
-        if (k == 0) {x_k = 1;} // intercept x
-        else {
-          // k - 1 because we need to offset for the intercept
-          x_k = x[i + (n_nodes * j) + ((k - 1) * n_nodes_squared)];
-        }
+        x_k = x[i + (n_nodes * j) + (k * n_nodes_squared)];
         for (int s = 0; s < dim_z; s++) {
           ibz(k, z_index_begin + s) += x_k * weights[current_index] * grad[s];
         }

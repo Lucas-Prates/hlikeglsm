@@ -2,6 +2,7 @@
 #'
 #' @param y Adjacency matrix
 #' @param X Node covariates array (n, n, p)
+#' @param intercept A flag indicating if the intercept is present
 #' @param covariates_names Array of strings containing the names of the covariates X
 #' @param y_distribution String containing the name of the distribution of y
 #' @param dim_latent Latent dimension of z. If node random effects are included,
@@ -82,7 +83,7 @@ glsm = function(
 
 
   ### create augmented X
-  augmented_X = augment_X(X, intercept)
+  augmented_X = augment_X(X, intercept, n_nodes)
   ###
 
   ### estimate
@@ -113,6 +114,7 @@ glsm = function(
     y_sd = glsm_object$y_sd
   } else {y_sd = NULL}
   metadata = list(
+    intercept = intercept,
     n_nodes = n_nodes,
     dim_latent = dim_latent,
     y_distribution = y_distribution,
@@ -141,7 +143,7 @@ glsm = function(
       if (is.null(covariates_names)) {
         names(glsm_object$coefficients)[1:dim_aug_X] = paste0("X", 1:dim_aug_X)
       } else {
-        names(glsm_object$coefficients)[2:dim_aug_X] = covariates_names
+        names(glsm_object$coefficients)[1:dim_aug_X] = covariates_names
       }
     }
   }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot_glsm.R
 \name{plot.glsm}
 \alias{plot.glsm}
-\title{TODO: DOCUMENT THIS FUNCTION}
+\title{Diagnostics plots for a fitted glsm object}
 \usage{
 \method{plot}{glsm}(
   x,
@@ -11,10 +11,30 @@
   what = "all",
   confidence_band = FALSE,
   confidence_level = 0.95,
-  number_of_repetitions = 20,
+  number_of_repetitions = 100,
   density = NULL
 )
 }
+\arguments{
+\item{x}{An object of the 'glsm' class. We use x as the variable signature
+due to R argument matching}
+
+\item{y}{The edges target matrix used to fit the model}
+
+\item{X}{The edges covariates tensor used to fit the model}
+
+\item{what}{Name of the diagnostic plots to be shown. There are three valid
+values: "QQ-residuals", which show the QQ-plot of the quantile residuals vs
+normal theoretical quantiles, "fitted", which shows the residuals vs fitted
+values, and "all", which show both. Default is "all"}
+
+\item{confidence_band}{Boolean indicating if Monte Carlo bands should be
+constructed for the QQ-residuals plot. Not used if only "fitted" is chosen}
+
+\item{confidence_level}{Confidence level of the Monte Carlo Bands}
+
+\item{number_of_repetitions}{Number of Monte Carlo repetitions}
+}
 \description{
-TODO: DOCUMENT THIS FUNCTION
+Diagnostics plots for a fitted glsm object
 }

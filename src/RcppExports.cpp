@@ -45,20 +45,19 @@ BEGIN_RCPP
 END_RCPP
 }
 // compute_weights
-Rcpp::NumericVector compute_weights(const int& n_nodes, const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const double& intercept, const Rcpp::NumericVector& beta, const std::string& interaction, const std::string& y_distribution, const double& y_sd);
-RcppExport SEXP _hlikeglsm_compute_weights(SEXP n_nodesSEXP, SEXP xSEXP, SEXP zSEXP, SEXP interceptSEXP, SEXP betaSEXP, SEXP interactionSEXP, SEXP y_distributionSEXP, SEXP y_sdSEXP) {
+Rcpp::NumericVector compute_weights(const int& n_nodes, const Rcpp::NumericVector& x, const Rcpp::NumericMatrix& z, const Rcpp::NumericVector& coefficients, const std::string& interaction, const std::string& y_distribution, const double& y_sd);
+RcppExport SEXP _hlikeglsm_compute_weights(SEXP n_nodesSEXP, SEXP xSEXP, SEXP zSEXP, SEXP coefficientsSEXP, SEXP interactionSEXP, SEXP y_distributionSEXP, SEXP y_sdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const int& >::type n_nodes(n_nodesSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type x(xSEXP);
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix& >::type z(zSEXP);
-    Rcpp::traits::input_parameter< const double& >::type intercept(interceptSEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type beta(betaSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericVector& >::type coefficients(coefficientsSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type interaction(interactionSEXP);
     Rcpp::traits::input_parameter< const std::string& >::type y_distribution(y_distributionSEXP);
     Rcpp::traits::input_parameter< const double& >::type y_sd(y_sdSEXP);
-    rcpp_result_gen = Rcpp::wrap(compute_weights(n_nodes, x, z, intercept, beta, interaction, y_distribution, y_sd));
+    rcpp_result_gen = Rcpp::wrap(compute_weights(n_nodes, x, z, coefficients, interaction, y_distribution, y_sd));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -200,7 +199,7 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_hlikeglsm_fitted_glsm", (DL_FUNC) &_hlikeglsm_fitted_glsm, 7},
     {"_hlikeglsm_fitted_glsm_vectorized", (DL_FUNC) &_hlikeglsm_fitted_glsm_vectorized, 7},
-    {"_hlikeglsm_compute_weights", (DL_FUNC) &_hlikeglsm_compute_weights, 8},
+    {"_hlikeglsm_compute_weights", (DL_FUNC) &_hlikeglsm_compute_weights, 7},
     {"_hlikeglsm_compute_ibb", (DL_FUNC) &_hlikeglsm_compute_ibb, 3},
     {"_hlikeglsm_compute_ibz", (DL_FUNC) &_hlikeglsm_compute_ibz, 5},
     {"_hlikeglsm_compute_izz", (DL_FUNC) &_hlikeglsm_compute_izz, 6},

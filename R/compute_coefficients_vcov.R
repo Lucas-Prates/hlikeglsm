@@ -1,14 +1,13 @@
-compute_beta_var = function(
+compute_coefficients_vcov = function(
   X,
   z,
-  intercept,
-  beta,
+  coefficients,
   gamma,
   y_distribution,
   interaction,
   y_sd = NULL
 ) {
-  dim_beta = length(beta)
+  dim_coefficients = length(coefficients)
   n_nodes = nrow(z)
   beta_var = NULL
 
@@ -26,22 +25,39 @@ compute_beta_var = function(
   if (is.null(y_sd)) {y_sd = 1;}
   weights = compute_weights (
     n_nodes,
-    x,
+    X,
     z,
-    intercept,
-    beta,
+    coefficients,
     interaction,
     y_distribution,
     y_sd
   )
   i_bb = compute_ibb(
     n_nodes,
-    x,
+    X,
     weights
   )
+
+  ### if the euclidean interaction is used, the beta-beta component of the
+  ### inverse of the h-information the inverse of the beta-beta
+  ### of the h-information
+  if (interaction == "euclidean") {
+    tryCatch(
+      expr = {
+        beta_var = matrix(NA, nrow = dim_coefficients, ncol = dim_coefficients)
+        beta_var = solve(i_bb)
+      },
+      error = function(e) {
+        return()
+      }
+    )
+    return(beta_var)
+  }
+  ###
+
   i_bz = compute_ibz(
     n_nodes,
-    x,
+    X,
     z,
     weights,
     interaction
@@ -57,7 +73,7 @@ compute_beta_var = function(
 
   tryCatch(
     expr = {
-      beta_var = matrix(NA, nrow = dim_beta + 1, ncol = dim_beta + 1)
+      beta_var = matrix(NA, nrow = dim_coefficients, ncol = dim_coefficients)
       inv_i_zz = solve(i_zz)
       beta_var = solve(i_bb - i_bz %*% inv_i_zz %*% t(i_bz))
     },

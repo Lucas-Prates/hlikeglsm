@@ -1,4 +1,5 @@
-correct_intercept = function(z, intercept, interaction) {
+#' Centralizes Z to have zero mean and corrects the intercept to compensate
+centralize_z_and_intercept = function(z, intercept, interaction) {
   n_nodes = nrow(z)
   dim_latent = ncol(z)
   if ((interaction == "nre_inner_product") || (interaction == "nre_euclidean")) {
@@ -26,6 +27,6 @@ correct_intercept = function(z, intercept, interaction) {
       new_intercept = intercept
     }
   }
-  corrected_data = list(z = new_z, intercept = new_intercept)
-  return(corrected_data)
+  transformed_values = list(z = new_z, intercept = new_intercept)
+  return(transformed_values)
 }

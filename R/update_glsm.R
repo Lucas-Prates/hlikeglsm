@@ -18,8 +18,7 @@ update_z_glsm = function(
   y_node,
   z,
   gamma,
-  beta,
-  intercept,
+  coefficients,
   y_distribution,
   control,
   link,
@@ -37,10 +36,17 @@ update_z_glsm = function(
   final_z_node = z_node_start
 
   dim_latent = length(z_node_start)
-  if (dim_beta > 0) {
-    x_offset = x_node %*% c(intercept, beta)
-  } else {
-    x_offset = x_node %*% c(intercept, beta)
+
+  if (length(coefficients) == 0) {
+    n_pairs = choose(n_nodes, 2)
+    # we create this 0 vector to avoid sub-indexing non-vectors in c++
+    x_offset = rep(0, n_pairs)
+  }
+  if (length(coefficients) == 1) {
+    x_offset = x_node * coefficients
+  }
+  if (length(coefficients) > 1) {
+    x_offset = x_node %*% coefficients
   }
 
   if (is.null(y_sd)) {y_sd = 1}
@@ -90,14 +96,13 @@ update_z_glsm = function(
 }
 
 
-#' Updates linear effects beta and the intercept in glsm estimation
+#' Updates coefficients glsm estimation
 #'
-#' @param vectorized_x Covariates data in vectorization form ( (n * (n - 1) / 2), p) matrix
-#' @param vectorized_y Target data in vectorized form (n * (n - 1) / 2) vector
+#' @param vectorized_data List containing the y and X in vectorized form
+#' @param y_distribution String describing the distribution of y
 #' @param z_regression_vector Latent variable vector in regression form used as
 #' offset
-#' @param initial_beta Initial value for beta passed for the GLM optimizer
-#' @param initial_intercept Initial value for the intercept passed for the GLM
+#' @param initial_coefficient Initial value for beta passed for the GLM optimizer
 #' optimizer
 #' @param link Link function
 #'

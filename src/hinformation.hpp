@@ -7,8 +7,7 @@ Rcpp::NumericVector compute_weights(
   const int& n_nodes,
   const Rcpp::NumericVector& x,
   const Rcpp::NumericMatrix& z,
-  const double& intercept,
-  const Rcpp::NumericVector& beta,
+  const Rcpp::NumericVector& coefficients,
   const std::string& interaction,
   const std::string& y_distribution,
   const double& y_sd

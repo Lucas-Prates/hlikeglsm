@@ -19,13 +19,15 @@ estimate_glsm(
 \arguments{
 \item{y}{Target in regression format (n * (n - 1) / 2) binary vector}
 
+\item{X}{Covariates in regression format (n * (n - 1) / 2, p) matrix}
+
+\item{intercept}{A flag indicating if the intercept is present}
+
 \item{y_distribution}{Name of the distribution of Y}
 
 \item{interaction}{String containing the name of the interaction function}
 
 \item{link}{Link function}
-
-\item{x}{Covariates in regression format (n * (n - 1) / 2, p) matrix}
 
 \item{z_norm_threshold}{Threshold for the norm of latent variables z}
 
