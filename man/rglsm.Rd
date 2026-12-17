@@ -8,9 +8,10 @@ rglsm(
   n_nodes = 100L,
   coefficients = c(0, 1),
   intercept = TRUE,
+  random_effects = FALSE,
   y_distribution = "bernoulli",
-  interaction = "inner_product",
-  dim_latent = 2,
+  similarity = "inner_product",
+  dim_similarity = 2,
   sigma_z = 1,
   sigma_nre = 1,
   z = NULL,
@@ -30,13 +31,10 @@ as an intercept}
 \item{y_distribution}{Name of the distribution of Y
 Available distributions for Y: c("bernoulli", "poisson", "normal").}
 
-\item{interaction}{String containing the name of the interaction function.
-Available interaction functions are: ("inner_product", "euclidean", "nre",
-"nre_inner_product", "nre_euclidean").}
+\item{similarity}{String containing the name of the similarity function.
+Available similarity functions are: ("inner_product", "euclidean")}
 
-\item{dim_latent}{Latent dimension for Z. If the "nre" interaction is used,
-the value is overwritten as 1. If argument z is not NULL, the argument is
-also overwritten with the dimension of z.}
+\item{dim_similarity}{Latent dimension of z used in the similarity.}
 
 \item{sigma_z}{Standard deviation for the latent variables not related to the
 node random effects (nre).}

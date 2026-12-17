@@ -8,13 +8,14 @@ glsm(
   y,
   X,
   intercept = TRUE,
+  random_effects = FALSE,
   covariates_names = NULL,
   y_distribution = "bernoulli",
-  dim_latent = 2,
-  interaction = "inner_product",
+  dim_similarity = 2,
+  similarity = "inner_product",
   control = glsm_control(z_initialization = "random", n_initializations = 3,
-    max_iterations = 30, tolerance = 1e-04, z_norm_threshold = NULL, max_step_z_norm =
-    0.5),
+    max_iterations = 30, tolerance_coef = 1e-04, tolerance_hlike = 1e-04,
+    z_norm_threshold = NULL, max_step_z_norm = 0.5),
   verbose = TRUE
 )
 }
@@ -25,22 +26,28 @@ glsm(
 
 \item{intercept}{A flag indicating if the intercept is present}
 
+\item{random_effects}{A flag indicating if random effects are present}
+
 \item{covariates_names}{Array of strings containing the names of the covariates X}
 
 \item{y_distribution}{String containing the name of the distribution of y}
 
-\item{dim_latent}{Latent dimension of z. If node random effects are included,
-it is considered as the dimension of the non nre part.}
+\item{dim_similarity}{Latent dimension of z used in the similarity.}
 
-\item{interaction}{String containing the name of the interaction function.
-Available interaction functions are: ("inner_product", "euclidean", "nre",
-"nre_inner_product", "nre_euclidean"). Notice "nre" stands for "node random
-effects", and the latent dimension is forced to be 1 in this case. When
-"nre_inner_product" and "nre_euclidean" are specified, the latent dimension
-will be dim_latent + 1, where the first coordinate are associated to the
-random effects.}
+\item{similarity}{String containing the name of the similarity function.
+Available similarity functions are: ("inner_product", "euclidean").}
 
 \item{verbose}{If true, prints the estimation progress}
+
+\item{glsm_control}{An object of the 'glsm_control' class that provides the
+settings of the optimization: 'z_initialization' chooses the initialization
+method for the latent variables; 'n_initializations' the number of
+initializations used to fit and choose the best model; 'max_iterations' the
+maximum number of iterations per initialization; 'tolerance_coef' the
+threshold to stop with respect to the coefficient norm; tolerance_hlike' the
+threshold to stop with respect to the h-likelihood; 'z_norm_threshold' the
+upper bound on the values of the latent variables; 'max_step_z_norm' how much
+each value of z can move per iteration of the algorithm}
 }
 \value{
 A GLSM object containing the fitted model information

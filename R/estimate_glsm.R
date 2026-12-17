@@ -165,13 +165,13 @@ estimate_glsm = function(
           stop_condition = "NaN coefficients update"
           break
         }
-        if (coef_norm_diff < control$tolerance) {
+        if (coef_norm_diff < control$tolerance_coef) {
           stop_condition = "Coefficient tolerance reached"
           break
         }
       }
 
-      if (hlike_norm_diff < control$tolerance) {
+      if (hlike_norm_diff < control$tolerance_hlike) {
         stop_condition = "hlikelihood tolerance reached"
         break
       }

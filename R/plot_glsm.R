@@ -13,7 +13,6 @@
 #' @param confidence_level Confidence level of the Monte Carlo Bands
 #' @param number_of_repetitions Number of Monte Carlo repetitions
 #'
-#' @return
 #' @export
 plot.glsm = function(
   x, # this is the glsm object. We use x as the variable signature due to R argument matching

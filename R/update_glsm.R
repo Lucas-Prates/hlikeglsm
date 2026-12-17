@@ -157,7 +157,7 @@ update_coefficients_glsm = function(
 
 #' Updates the parameters gamma of the distribution of z
 
-#' @param interaction
+#' @param interaction Name of the interaction function
 #' @param z Latent variables matrix
 update_gamma_glsm = function(
   interaction,

@@ -8,7 +8,8 @@ glsm_control(
   z_initialization = "random",
   n_initializations = 3,
   max_iterations = 30,
-  tolerance = 1e-04,
+  tolerance_coef = 1e-04,
+  tolerance_hlike = 1e-04,
   z_norm_threshold = NULL,
   max_step_z_norm = 0.5
 )
@@ -26,7 +27,11 @@ z_initialization is set as "random". Otherwise, is set as 1.}
 \item{max_iterations}{Maximum number of iterations for beta and Z in each
 initialization}
 
-\item{tolerance}{tolerance for an early stop of the optimization algorithm}
+\item{tolerance_coef}{tolerance for an early stop of the optimization
+algorithm with respect to variations in the coefficients}
+
+\item{tolerance_hlike}{tolerance for an early stop of the optimization
+algorithm with respect to variations in the h-likelihood}
 
 \item{max_step_z_norm}{Z step size in each iteration}
 

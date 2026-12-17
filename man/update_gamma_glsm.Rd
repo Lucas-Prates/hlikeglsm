@@ -7,6 +7,8 @@
 update_gamma_glsm(interaction, z)
 }
 \arguments{
+\item{interaction}{Name of the interaction function}
+
 \item{z}{Latent variables matrix}
 }
 \description{

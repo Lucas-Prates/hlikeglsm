@@ -7,12 +7,9 @@
 #' as an intercept
 #' @param y_distribution Name of the distribution of Y
 #' Available distributions for Y: c("bernoulli", "poisson", "normal").
-#' @param interaction String containing the name of the interaction function.
-#' Available interaction functions are: ("inner_product", "euclidean", "nre",
-#' "nre_inner_product", "nre_euclidean").
-#' @param dim_latent Latent dimension for Z. If the "nre" interaction is used,
-#' the value is overwritten as 1. If argument z is not NULL, the argument is
-#' also overwritten with the dimension of z.
+#' @param similarity String containing the name of the similarity function.
+#' Available similarity functions are: ("inner_product", "euclidean")
+#' @param dim_similarity Latent dimension of z used in the similarity.
 #' @param sigma_z Standard deviation for the latent variables not related to the
 #' node random effects (nre).
 #' @param sigma_nre Standard deviation for the latent variables related to the
@@ -36,9 +33,10 @@ rglsm = function(
   n_nodes = 100L, # number of samples
   coefficients = c(0, 1),
   intercept = TRUE,
+  random_effects = FALSE,
   y_distribution = "bernoulli",
-  interaction = "inner_product",
-  dim_latent = 2,
+  similarity = "inner_product",
+  dim_similarity = 2,
   sigma_z = 1,
   sigma_nre = 1,
   z = NULL,
@@ -49,9 +47,14 @@ rglsm = function(
   # TODO: Implement validation
   # validate_rglsm(n_nodes, coefficients, dim_latent, interaction, x, z)
 
-  if (interaction %in% c("nre_inner_product", "nre_euclidean")) {
-    dim_latent = dim_latent + 1
+  if ((similarity == "")||(is.null(similarity))) {
+    similarity = NULL
+    dim_similarity = 0
   }
+  latent_info = parse_latent_information(random_effects, similarity, dim_similarity)
+  interaction = latent_info$interaction
+  dim_latent = latent_info$dim_latent
+
   if (is.null(z)) {
      z = sample_from_z(n_nodes, dim_latent, interaction, sigma_z, sigma_nre)
      if (interaction == "nre") {
