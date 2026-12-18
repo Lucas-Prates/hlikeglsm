@@ -12,7 +12,8 @@
   confidence_band = FALSE,
   confidence_level = 0.95,
   number_of_repetitions = 100,
-  density = NULL
+  density = NULL,
+  verbose = TRUE
 )
 }
 \arguments{
@@ -39,6 +40,8 @@ constructed for the QQ-residuals plot. Not used if only "fitted" is chosen}
 a heat-map of the points distribution to ease visualization. Default value is
 NULL, in which case density is FALSE when the number of nodes is smaller
 than 200 and TRUE otherwise}
+
+\item{verbose}{A flag indicating if progress should be printed}
 }
 \description{
 Diagnostics plots for a fitted glsm object

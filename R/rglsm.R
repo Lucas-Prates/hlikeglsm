@@ -127,10 +127,24 @@ rglsm = function(
     }
   }
 
+  if (random_effects) {
+    nre = z[, 1]
+  } else {
+    nre = NULL
+  }
+  if (dim_similarity > 0) {
+    random_effects_indicator = 1 * random_effects
+    z_similarity = z[, (1:dim_similarity) + random_effects_indicator]
+  } else {
+    z_similarity = NULL
+  }
+
   glsm_data = list(
     y = y,
     X = X,
     z = z,
+    nre = nre,
+    z_similarity = z_similarity,
     metadata = list(
       n_nodes = n_nodes,
       intercept = intercept,

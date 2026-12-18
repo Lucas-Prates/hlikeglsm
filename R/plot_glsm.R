@@ -16,6 +16,7 @@
 #' a heat-map of the points distribution to ease visualization. Default value is
 #' NULL, in which case density is FALSE when the number of nodes is smaller
 #' than 200 and TRUE otherwise
+#' @param verbose A flag indicating if progress should be printed
 #'
 #' @export
 plot.glsm = function(
@@ -26,7 +27,8 @@ plot.glsm = function(
   confidence_band = FALSE,
   confidence_level = 0.95,
   number_of_repetitions = 100,
-  density = NULL
+  density = NULL,
+  verbose = TRUE
 ) {
 
 
@@ -47,7 +49,8 @@ plot.glsm = function(
       x,
       augmented_X,
       confidence_level,
-      number_of_repetitions
+      number_of_repetitions,
+      verbose = verbose
     )
   }
   vectorized_data = vectorize_y(n_nodes, y);
@@ -153,18 +156,21 @@ create_confidence_band = function(
   glsm_obj,
   augmented_X,
   confidence_level,
-  number_of_repetitions
+  number_of_repetitions,
+  verbose
 ) {
   n_nodes = glsm_obj$metadata$n_nodes
   quantiles_matrix = matrix(NA, nrow = number_of_repetitions, ncol = (n_nodes * (n_nodes - 1)) / 2 )
 
   for(rep_number in 1:number_of_repetitions) {
-    cat(paste0("\r", strrep(" ", 100)))
-    cat(paste0(
-      "\r Generating confidence bands. Progress: ",
-      round(100 * (rep_number - 1) / number_of_repetitions, 2),
-      "%")
-    )
+    if (verbose) {
+      cat(paste0("\r", strrep(" ", 100)))
+      cat(paste0(
+        "\r Generating confidence bands. Progress: ",
+        round(100 * (rep_number - 1) / number_of_repetitions, 2),
+        "%")
+      )
+    }
     ran_succesfully = FALSE
     while (!ran_succesfully) {
       try(
@@ -218,8 +224,10 @@ create_confidence_band = function(
     residuals_lower_quantiles = lower_quantiles,
     residuals_upper_quantiles = upper_quantiles
   )
-  cat(paste0("\r", strrep(" ", 100)))
-  cat("\r Finished generating confidence bands!")
+  if (verbose) {
+    cat(paste0("\r", strrep(" ", 100)))
+    cat("\r Finished generating confidence bands!")
+  }
 
   return(confidence_band_info)
 }

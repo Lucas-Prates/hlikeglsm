@@ -2,9 +2,9 @@
 #' @param glsm_obj A GLSM object
 #' @param x The covariates array used to fit the values
 #' @export
-fitted.glsm = function(glsm_obj, x) {
+fitted.glsm = function(glsm_obj, X) {
   fitted_values = fitted_glsm(
-    x,
+    X,
     glsm_obj$z,
     glsm_obj$metadata$y_distribution,
     glsm_obj$metadata$interaction,

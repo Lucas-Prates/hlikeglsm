@@ -8,7 +8,8 @@ create_confidence_band(
   glsm_obj,
   augmented_X,
   confidence_level,
-  number_of_repetitions
+  number_of_repetitions,
+  verbose
 )
 }
 \description{

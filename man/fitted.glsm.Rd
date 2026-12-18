@@ -4,7 +4,7 @@
 \alias{fitted.glsm}
 \title{Returns fitted values for a GLSM}
 \usage{
-\method{fitted}{glsm}(glsm_obj, x)
+\method{fitted}{glsm}(glsm_obj, X)
 }
 \arguments{
 \item{glsm_obj}{A GLSM object}

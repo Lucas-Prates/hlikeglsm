@@ -1,0 +1,212 @@
+---
+output: github_document
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%",
+  cache = TRUE
+)
+```
+
+# hlikeglsm
+
+
+<!-- badges: start -->
+<!-- badges: end -->
+
+# Overview
+
+`hlikeglsm` helps in statistical network analysis by providing h-likelihood 
+inference functionality for the generalized latent space model. It allows to 
+simulate from GLSMs, as well as to fit, summarize, and diagnose the model 
+[Prates et al.](#references).
+
+## Installation
+
+You can install the development version of hlikeglsm from [GitHub](https://github.com/) with:
+
+``` r
+# install.packages("pak")
+pak::pak("Lucas-Prates/hlikeglsm")
+```
+
+## Getting Started
+
+A GLSM is statistical model for network data. It measures the effect of edge
+covariates on a target network edge information as well as estimating latent
+positions and possibly random effects.
+
+We provide an example by analyzing the traditional Lazega's Lawyers Advice 
+Network [Lazega E.](#references).
+
+```{r example}
+library(hlikeglsm)
+data("lazega_glsm")
+```
+
+The `lazega_glsm` object consists of list with three keys: `graph` (the graph
+collected by Lazega, as distributed in the 'sand' package), `y` (the adjacency
+matrix), and `X` (the edge covariates array). Fitting a GLSM requires only
+the edge information `y` (can be weights matrix instead of adjacency matrix)
+and the covariates array. We fit a GLSM model and provide a summary of the
+covariates effects.
+
+```{r lazega_glsm}
+set.seed(42)
+covariates_names = c(
+  "Exp. Abs. Diff.", "Age Abs. Diff.", "Same Gender", 
+  "Same Practice", "Same Office", "Same School"
+)
+fitted_model = glsm(
+  y = lazega_glsm$y,
+  X = lazega_glsm$X,
+  covariates_names = covariates_names,
+  verbose = FALSE,
+  similarity = "euclidean"
+)
+summary(fitted_model)
+```
+
+Besides the covariates information, we can also access the latent variables 
+estimated using the `z_similarity`. They can be used in the graph layout to aid 
+visualization
+
+```{r lazega_glsm_layout}
+igraph::plot.igraph(
+  lazega_glsm$graph,
+  layout = fitted_model$z_similarity,
+  vertex.size = 3,
+  vertex.label = ""
+)
+```
+
+Diagnostic tools are also available to access goodness-of-fit.
+
+```{r lazega_diagnostics}
+plot(
+  fitted_model, y = lazega_glsm$y, X = lazega_glsm$X
+)
+```
+
+## Main Features
+
+### Simulation
+
+We can simulate GLSMs using the `rglsm` function. One of the strengths of the
+model is that it can be applied to network problems where the target variable
+can have binary, counting, or continuous type.
+
+```{r rglsm}
+sim_data = rglsm(
+  n_nodes = 50,
+  coefficients = c(-3, 0.8, 0),
+  intercept = TRUE,
+  random_effects = TRUE,
+  y_distribution = "poisson",
+  similarity = "inner_product"
+)
+```
+  
+In this case, we simulated from a model with Poisson weights, considering
+random effects and inner product similarity (see [Prates et al.](#references)).
+Whenever the intercept is true, the first value in coefficient is considered to
+be the value of the intercept.
+  
+Of course, we can embed the simulated data in a graph framework for 
+visualization.
+
+```{r plot_glsm}
+sim_network = igraph::graph_from_adjacency_matrix(
+  sim_data$y,
+  mode = "undirected",
+  weighted = TRUE,
+  diag = FALSE
+)
+
+igraph::plot.igraph(
+  sim_network,
+  layout = sim_data$z_similarity,
+  vertex.size = 3,
+  vertex.label = "",
+  edge.width = 0.1 + igraph::E(sim_network) / max(igraph::E(sim_network))
+)
+```
+
+### Model fitting
+  
+The next step is fitting the model. We can control optimization settings by
+providing a `glsm_control` object.
+
+```{r fit_glsm}
+control = glsm_control(
+  n_initializations = 10,
+  max_iterations = 50,
+  z_norm_threshold = 2
+)
+
+sim_fitted_model = glsm(
+  y = sim_data$y,
+  X = sim_data$X,
+  control = control,
+  random_effects = TRUE,
+  y_distribution = "poisson",
+  similarity = "inner_product",
+  verbose = FALSE
+)
+```
+
+Since a similarity function and random effects were used, the attribute
+`sim_fitted_model$z` contains, on its first column, the random effects, and on
+the rest of the coordinates, the latent variables related to the similarity.
+The random effects may be accessed directly by the attribute 
+`sim_fitted_model$nre` (nre stands for "node random effects"), 
+while `sim_fitted_model$z_similarity` provides the latent variables related to
+the similarity.
+
+### Summary and diagnostics
+
+The `summary` function provides basic model metadata, regression coefficients
+information (estimated value, standard deviation, and asymptotic confidence 
+intervals) and nuisance parameters estimates (parameters associated with the 
+distribution of the latent variables).
+
+```{r sim_summary}
+summary(sim_fitted_model, level = 0.99, digits = 3)
+```
+
+The `plot` generic function provides the diagnostic plots. The `what` argument
+can be used to show only one of the diagnostic panels, and the `confidence_band`
+provides parametric bootstrap Monte Carlo confidence bands for the residuals.
+
+```{r sim_diagnostics, }
+plot(
+  sim_fitted_model, y = sim_data$y, X = sim_data$X, what = "QQ-residuals",
+  confidence_band = TRUE, number_of_repetitions = 100, verbose = FALSE
+)
+```
+
+### Small utilities
+Generic functions from linear models, such as `coef`, `vcov`, `confint`, and 
+`fitted`, can be used directly in the
+```{r utilities}
+print(coef(sim_fitted_model))
+print(vcov(sim_fitted_model))
+print(confint(sim_fitted_model))
+# fitted value for the edge value between nodes 1 and 2
+print(fitted(sim_fitted_model, X = sim_data$X)[1, 2]) 
+```
+
+## References
+Main paper:
+(insert our paper link :))
+
+
+Dataset from example:
+Lazega, E. (2001). The Collegial Phenomenon: The Social Mechanisms of 
+Cooperation Among Peers in a Corporate Law Partnership. Oxford University Press
